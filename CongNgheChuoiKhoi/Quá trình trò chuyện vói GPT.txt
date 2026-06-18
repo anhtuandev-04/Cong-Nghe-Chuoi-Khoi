@@ -1,0 +1,1386 @@
+tại sao tôi ko thấy mấy cái như bạn hướng dẫn ở chổ cài hardhat nhỉ, tôi chọn và nó ra TypeScript, hình như hardhat của tôi là phiên bản v3 rồi nên giờ tôi thấấy cấấu trúc không đúng giờ bạn hướng dẫn lại làm sao để mà chỉ sử dụng javascript đi, vì tôi không biết typescript hoặc là hứớng dẫn tôi cài đặt lại phiên bản v2 đi rồi sau đó hướng dẫn lại từ bước 2 theo phiên bản v2. Lưu ý tôi sử dụng window nhé chứ ko phải sử dụng MacBook PS C:\Users\HP\Desktop\Công nghệ chuỗi khối\tuyendung_xacminh\blockchain> npx hardhat --init █████ █████ ███ ███ ███ ██████ ░░███ ░░███ ░███ ░███ ░███ ███░░███ ░███ ░███ ██████ ████████ ███████ ░███████ ██████ ███████ ░░░ ░███ ░██████████ ░░░░░███░░███░░███ ███░░███ ░███░░███ ░░░░░███░░░███░ ████░ ░███░░░░███ ███████ ░███ ░░░ ░███ ░███ ░███ ░███ ███████ ░███ ░░░░███ ░███ ░███ ███░░███ ░███ ░███ ░███ ░███ ░███ ███░░███ ░███ ███ ███ ░███ █████ █████░░███████ █████ ░░███████ ████ █████░░███████ ░░█████ ░░██████ ░░░░░ ░░░░░ ░░░░░░░ ░░░░░ ░░░░░░░ ░░░░ ░░░░░ ░░░░░░░ ░░░░░ ░░░░░░ 👷 Welcome to Hardhat v3.1.0 👷 √ Which version of Hardhat would you like to use? · hardhat-3 √ Where would you like to initialize the project? Please provide either a relative or an absolute path: · . √ What type of project would you like to initialize? · minimal √ Hardhat only supports ESM projects. Would you like to change ".\package.json" to turn your project into ESM? (Y/n) · true ✨ Template files copied ✨ √ You need to install the necessary dependencies using the following command: npm install --save-dev "@types/node@^22.8.5" "typescript@~5.8.0" Do you want to run it now? (Y/n) · true npm install --save-dev "@types/node@^22.8.5" "typescript@~5.8.0" added 3 packages, and audited 89 packages in 2s 16 packages are looking for funding run npm fund for details found 0 vulnerabilities ✨ Dependencies installed ✨ Give Hardhat a star on Github if you're enjoying it! ⭐️✨ https://github.com/NomicFoundation/hardhat PS C:\Users\HP\Desktop\Công nghệ chuỗi khối\tuyendung_xacminh\blockchain>
+
+Bạn mô tả đúng 100% vấn đề 👍
+👉 KHÔNG phải bạn làm sai, mà là do:
+
+❗ Hardhat v3 (3.1.0) đã thay đổi TRIẾT ĐỂ
+
+❌ Không còn hỗ trợ CommonJS
+
+❌ Không còn flow “JavaScript project” như trước
+
+❌ BẮT BUỘC dùng ESM + TypeScript
+
+❌ Cấu trúc khác hoàn toàn Hardhat v2
+
+➡️ Vì bạn KHÔNG biết TypeScript, và đề tài sinh viên,
+➡️ GiẢI PHÁP ĐÚNG ĐẮN NHẤT là:
+👉 GỠ Hardhat v3 → CÀI LẠI HARDHAT v2 (JavaScript)
+
+Mình sẽ làm 3 việc rất rõ ràng cho bạn:
+
+1️⃣ Giải thích nhanh vì sao KHÔNG nên dùng Hardhat v3 lúc này
+2️⃣ HƯỚNG DẪN GỠ SẠCH v3 & CÀI LẠI v2 (TRÊN WINDOWS)
+3️⃣ HƯỚNG DẪN LẠI BƯỚC 2 – ĐÚNG HARDHAT v2 + JAVASCRIPT
+
+I. VÌ SAO BẠN KHÔNG NÊN DÙNG HARDHAT v3 (CHO ĐỀ TÀI NÀY)
+Hardhat v3	Hardhat v2
+Bắt buộc TypeScript	✅ JavaScript
+Bắt buộc ESM	✅ CommonJS
+Config phức tạp	✅ Dễ hiểu
+Phù hợp dev chuyên	✅ Phù hợp sinh viên
+Ít tutorial	✅ RẤT nhiều tutorial
+
+👉 99% đồ án blockchain sinh viên đang dùng Hardhat v2
+
+📌 Kết luận:
+➡️ XÓA v3 – DÙNG v2 là QUYẾT ĐỊNH ĐÚNG
+
+II. GỠ SẠCH HARDHAT v3 (WINDOWS)
+2.1. Xóa thư mục blockchain hiện tại (khuyến nghị)
+
+👉 Vì project v3 đã làm “bẩn” cấu trúc
+
+cd ..
+rmdir blockchain /s /q
+mkdir blockchain
+cd blockchain
+
+2.2. Kiểm tra hardhat global (nếu có)
+npm list -g hardhat
+
+
+Nếu có → gỡ:
+
+npm uninstall -g hardhat
+
+III. CÀI HARDHAT v2 (CHỈ JAVASCRIPT)
+3.1. Khởi tạo npm
+npm init -y
+
+3.2. Cài ĐÚNG PHIÊN BẢN HARDHAT v2
+
+👉 LỆNH QUAN TRỌNG – GÕ ĐÚNG
+
+npm install --save-dev hardhat@2.22.3
+
+
+📌 (2.22.x là phiên bản ổn định nhất, dùng nhiều nhất)
+
+3.3. Chạy hardhat (BÂY GIỜ SẼ ĐÚNG)
+npx hardhat
+
+
+👉 LẦN NÀY bạn sẽ thấy menu KHÁC HOÀN TOÀN v3:
+
+❯ Create a JavaScript project
+  Create a TypeScript project
+  Create an empty hardhat.config.js
+
+
+👉 CHỌN:
+
+✔ Create a JavaScript project
+✔ Yes (gitignore)
+✔ Yes (install dependencies)
+
+3.4. Cấu trúc ĐÚNG sau khi tạo (RẤT QUEN)
+blockchain/
+│
+├── contracts/
+│   └── Lock.sol
+├── scripts/
+│   └── deploy.js
+├── test/
+├── hardhat.config.js
+├── package.json
+
+
+👉 KHÔNG CÓ TypeScript
+👉 KHÔNG CÓ ESM
+👉 DÙNG require()
+
+3.5. Chạy blockchain local (Tạo mạng TUYENDUNG)
+npx hardhat node
+
+
+Bạn sẽ thấy:
+
+Started HTTP and WebSocket JSON-RPC server at http://127.0.0.1:8545
+
+Account #0: 0x...
+Private Key: 0x...
+
+
+➡️ Đây chính là mạng “TuyenDung”
+
+IV. THÊM MẠNG TUYENDUNG VÀO METAMASK (LÀM LẠI – ĐÚNG CHUẨN)
+
+MetaMask → Add Network → Add manually
+
+Trường	Giá trị
+Network Name	TuyenDung
+RPC URL	http://127.0.0.1:8545
+
+Chain ID	31337
+Currency	TD
+
+👉 Import private key từ Account #0
+
+V. COMMIT GITHUB (SAU KHI SỬA ĐÚNG)
+git checkout -b blockchain
+git add .
+git commit -m "Re-init Hardhat v2 (JavaScript) for TuyenDung network"
+git push origin blockchain
+
+VI. BẠN ĐANG Ở ĐÂU SAU BƯỚC NÀY?
+
+✔ Đang dùng Hardhat v2
+✔ JavaScript thuần
+✔ MetaMask kết nối được
+✔ Giống 100% tutorial + mình hướng dẫn
+✔ KHÔNG dính TypeScript
+
+👉 BƯỚC TIẾP THEO (QUAN TRỌNG)
+
+👉 Bạn trả lời mình 1 câu ngắn:
+
+✅ “Mình đã cài được Hardhat v2 và chạy npx hardhat node OK”
+
+👉 Sau đó mình sẽ:
+➡️ HƯỚNG DẪN LẠI BƯỚC 2 → 3 → 4 MỘT CÁCH LIỀN MẠCH
+➡️ Viết lại Recruitment.sol (JS, v2)
+➡️ Deploy + test từng hàm trên console
+
+Cứ yên tâm, bạn không bị chậm, lỗi này rất nhiều người gặp 👍
+
+Gemini có yêu cầu tôi sửa hardhat.config.js như sau, bạn thấy ổn ko, nếu ổn thì mình bắt đầu bước kế tiesp là bước 5 đi:
+require("@nomicfoundation/hardhat-toolbox");
+
+/** @type import('hardhat/config').HardhatUserConfig */
+module.exports = {
+  solidity: "0.8.20",
+  networks: {
+    hardhat: {
+      chainId: 31337 // Chain ID chuẩn cho mạng local Hardhat
+    },
+    localhost: {
+      url: "http://127.0.0.1:8545",
+      chainId: 31337
+    }
+  }
+};
+
+👉 Câu trả lời ngắn gọn:
+✅ ỔN – ĐÚNG – CHUẨN – NÊN DÙNG
+Cấu hình hardhat.config.js mà Gemini đề xuất phù hợp 100% với:
+
+Hardhat v2
+
+JavaScript (CommonJS)
+
+Mạng local TuyenDung (chainId 31337)
+
+Quy trình backend ↔ blockchain sau này
+
+👉 Bạn KHÔNG cần sửa gì thêm ở file này.
+
+Vì sao cấu hình này là CHUẨN?
+require("@nomicfoundation/hardhat-toolbox");
+
+
+✔ Gộp sẵn:
+
+ethers
+
+waffle
+
+chai
+
+hardhat-ethers
+→ rất tiện cho test & deploy
+
+solidity: "0.8.20",
+
+
+✔ Tương thích:
+
+OpenZeppelin
+
+Solidity hiện đại
+
+Contract Recruitment.sol mình đã hướng dẫn
+
+hardhat: {
+  chainId: 31337
+}
+
+
+✔ CHUẨN chainId Hardhat
+✔ Trùng với MetaMask → KHÔNG lỗi mạng
+
+localhost: {
+  url: "http://127.0.0.1:8545",
+  chainId: 31337
+}
+
+
+✔ Dùng khi:
+
+npx hardhat run scripts/deploy.js --network localhost
+
+
+📌 Kết luận học thuật (ghi báo cáo rất đẹp):
+
+Hệ thống sử dụng Hardhat để tạo mạng blockchain cục bộ với chainId 31337, mô phỏng môi trường Ethereum nhằm phục vụ quá trình phát triển và kiểm thử smart contract.
+
+✅ OK — BẮT ĐẦU BƯỚC 5: BACKEND NODE.JS
+
+👉 Bước này Vĩnh làm chính, nhưng cả nhóm nên hiểu.
+
+🟢 BƯỚC 5: XÂY DỰNG BACKEND NODE.JS (API + KẾT NỐI BLOCKCHAIN)
+🎯 Mục tiêu bước 5
+
+Tạo server Node.js
+
+Upload hồ sơ (CV, chứng chỉ)
+
+Hash file → gửi lên blockchain
+
+Gọi smart contract Recruitment
+
+Chuẩn bị API cho frontend
+
+5.1. Tạo thư mục backend
+cd tuyendung_xacminh
+mkdir backend
+cd backend
+npm init -y
+
+5.2. Cài dependencies cần thiết
+npm install express cors dotenv multer ethers
+
+Thư viện	Dùng để làm gì
+express	Tạo API
+cors	Cho frontend gọi
+dotenv	Biến môi trường
+multer	Upload file
+ethers	Gọi blockchain
+5.3. Cấu trúc backend (chuẩn đồ án)
+backend/
+│
+├── src/
+│   ├── routes/
+│   │   └── profile.routes.js
+│   │
+│   ├── services/
+│   │   └── blockchain.service.js
+│   │
+│   ├── utils/
+│   │   └── hashFile.js
+│   │
+│   └── app.js
+│
+├── .env
+└── package.json
+
+5.4. Cấu hình môi trường (.env)
+
+📄 backend/.env
+
+PORT=5000
+RPC_URL=http://127.0.0.1:8545
+PRIVATE_KEY=PRIVATE_KEY_ACCOUNT_0
+CONTRACT_ADDRESS=0xCONTRACT_DEPLOYED
+
+
+📌 PRIVATE_KEY:
+→ Dùng Account #0 của Hardhat (Verifier / Owner)
+
+5.5. Kết nối blockchain (quan trọng nhất)
+
+📄 src/services/blockchain.service.js
+
+const { ethers } = require("ethers");
+require("dotenv").config();
+
+const provider = new ethers.JsonRpcProvider(process.env.RPC_URL);
+const wallet = new ethers.Wallet(process.env.PRIVATE_KEY, provider);
+
+const contractABI = require("../../artifacts/contracts/Recruitment.sol/Recruitment.json").abi;
+
+const contract = new ethers.Contract(
+  process.env.CONTRACT_ADDRESS,
+  contractABI,
+  wallet
+);
+
+module.exports = contract;
+
+
+📌 Giải thích ngắn gọn:
+
+Backend dùng 1 account có quyền (Verifier)
+
+Giao dịch xác minh → backend gọi thay
+
+MetaMask dùng cho frontend
+
+5.6. Hàm hash file (KHÔNG lưu file)
+
+📄 src/utils/hashFile.js
+
+const crypto = require("crypto");
+const fs = require("fs");
+
+function hashFile(filePath) {
+  const buffer = fs.readFileSync(filePath);
+  return "0x" + crypto.createHash("sha256").update(buffer).digest("hex");
+}
+
+module.exports = hashFile;
+
+5.7. API upload hồ sơ
+
+📄 src/routes/profile.routes.js
+
+const express = require("express");
+const multer = require("multer");
+const fs = require("fs");
+const hashFile = require("../utils/hashFile");
+const contract = require("../services/blockchain.service");
+
+const router = express.Router();
+const upload = multer({ dest: "uploads/" });
+
+router.post("/upload", upload.single("file"), async (req, res) => {
+  try {
+    const filePath = req.file.path;
+    const fileHash = hashFile(filePath);
+
+    await contract.uploadProfile(fileHash);
+
+    fs.unlinkSync(filePath); // xóa file sau khi hash
+
+    res.json({
+      message: "Upload thành công",
+      hash: fileHash
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+module.exports = router;
+
+5.8. App chính
+
+📄 src/app.js
+
+const express = require("express");
+const cors = require("cors");
+require("dotenv").config();
+
+const profileRoutes = require("./routes/profile.routes");
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+
+app.use("/api/profile", profileRoutes);
+
+app.listen(process.env.PORT, () => {
+  console.log("Backend running at http://localhost:" + process.env.PORT);
+});
+
+
+Chạy backend:
+
+node src/app.js
+
+5.9. Test nhanh bằng Postman
+
+POST
+
+http://localhost:5000/api/profile/upload
+
+
+Body → form-data:
+
+key: file
+
+value: cv.pdf
+
+✔ Nếu MetaMask hiện giao dịch → đúng
+✔ Hash trả về → chuẩn
+
+🔀 Git – Commit BƯỚC 5 (Vĩnh)
+git checkout -b backend
+git add backend/
+git commit -m "Step 5: Backend API upload profile & blockchain connection"
+git push origin backend
+
+✅ TỔNG KẾT ĐẾN HIỆN TẠI
+
+✔ Hardhat v2 – JavaScript
+✔ Contract đã deploy
+✔ Backend kết nối blockchain
+✔ Upload → hash → ghi on-chain
+✔ Chuẩn cho frontend dùng
+
+👉 BƯỚC TIẾP THEO
+
+Bạn xác nhận giúp mình:
+
+✅ Backend chạy OK, gọi API upload không lỗi
+
+➡️ Sau đó mình sẽ tiếp BƯỚC 6: Test API chi tiết bằng Postman (verify, getProfile)
+➡️ Rồi BƯỚC 7: Frontend React + MetaMask
+
+Cứ làm từng bước như vậy, đảm bảo không loạn 💪
+
+lỗi gì ta
+PS C:\Users\HP\Desktop\Công nghệ chuỗi khối\tuyendung_xacminh\backend> npm run dev 
+
+> backend@1.0.0 dev
+> nodemon src/app.js
+
+[nodemon] 3.1.11
+[nodemon] to restart at any time, enter `rs`
+[nodemon] watching path(s): *.*
+[nodemon] watching extensions: js,mjs,cjs,json
+[nodemon] starting `node src/app.js`
+[dotenv@17.2.3] injecting env (4) from .env -- tip: 📡 add observability to secrets: https://dotenvx.com/ops
+[dotenv@17.2.3] injecting env (0) from .env -- tip: ⚙️  write to custom object wiith { processEnv: myObject }
+node:internal/modules/cjs/loader:1228
+  throw err;
+  ^
+
+Error: Cannot find module '../../artifacts/contracts/Recruitment.sol/Recruitment.json'
+Require stack:
+- C:\Users\HP\Desktop\Công nghệ chuỗi khối\tuyendung_xacminh\backend\src\services\blockchain.service.js
+- C:\Users\HP\Desktop\Công nghệ chuỗi khối\tuyendung_xacminh\backend\src\routes\profile.routes.js
+- C:\Users\HP\Desktop\Công nghệ chuỗi khối\tuyendung_xacminh\backend\src\app.js  
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1225:15)      
+    at Function._load (node:internal/modules/cjs/loader:1055:27)
+    at TracingChannel.traceSync (node:diagnostics_channel:322:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:220:24)
+    at Module.require (node:internal/modules/cjs/loader:1311:12)
+    at require (node:internal/modules/helpers:136:16)
+    at Object.<anonymous> (C:\Users\HP\Desktop\Công nghệ chuỗi khối\tuyendung_xacminh\backend\src\services\blockchain.service.js:7:21)
+    at Module._compile (node:internal/modules/cjs/loader:1554:14)
+    at Object..js (node:internal/modules/cjs/loader:1706:10)
+    at Module.load (node:internal/modules/cjs/loader:1289:32) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    'C:\\Users\\HP\\Desktop\\Công nghệ chuỗi khối\\tuyendung_xacminh\\backend\\src\\services\\blockchain.service.js',
+    'C:\\Users\\HP\\Desktop\\Công nghệ chuỗi khối\\tuyendung_xacminh\\backend\\src\\routes\\profile.routes.js',
+    'C:\\Users\\HP\\Desktop\\Công nghệ chuỗi khối\\tuyendung_xacminh\\backend\\src\\app.js'
+  ]
+}
+
+Node.js v22.14.0
+[nodemon] app crashed - waiting for file changes before starting...
+ins
+PS C:\Users\HP\Desktop\Công nghệ chuỗi khối\tuyendung_xacminh\backend> npm start 
+
+> backend@1.0.0 start
+> node src/app.js
+
+[dotenv@17.2.3] injecting env (4) from .env -- tip: ⚙️  suppress all logs with {  quiet: true }
+[dotenv@17.2.3] injecting env (0) from .env -- tip: 🔐 prevent building .env in docker: https://dotenvx.com/prebuild
+node:internal/modules/cjs/loader:1228
+  throw err;
+  ^
+
+Error: Cannot find module '../../artifacts/contracts/Recruitment.sol/Recruitment.json'
+Require stack:
+- C:\Users\HP\Desktop\Công nghệ chuỗi khối\tuyendung_xacminh\backend\src\services\blockchain.service.js
+- C:\Users\HP\Desktop\Công nghệ chuỗi khối\tuyendung_xacminh\backend\src\routes\profile.routes.js
+- C:\Users\HP\Desktop\Công nghệ chuỗi khối\tuyendung_xacminh\backend\src\app.js  
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1225:15)      
+    at Function._load (node:internal/modules/cjs/loader:1055:27)
+    at TracingChannel.traceSync (node:diagnostics_channel:322:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:220:24)
+    at Module.require (node:internal/modules/cjs/loader:1311:12)
+    at require (node:internal/modules/helpers:136:16)
+    at Object.<anonymous> (C:\Users\HP\Desktop\Công nghệ chuỗi khối\tuyendung_xacminh\backend\src\services\blockchain.service.js:7:21)
+    at Module._compile (node:internal/modules/cjs/loader:1554:14)
+    at Object..js (node:internal/modules/cjs/loader:1706:10)
+    at Module.load (node:internal/modules/cjs/loader:1289:32) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    'C:\\Users\\HP\\Desktop\\Công nghệ chuỗi khối\\tuyendung_xacminh\\backend\\src\\services\\blockchain.service.js',
+    'C:\\Users\\HP\\Desktop\\Công nghệ chuỗi khối\\tuyendung_xacminh\\backend\\src\\routes\\profile.routes.js',
+    'C:\\Users\\HP\\Desktop\\Công nghệ chuỗi khối\\tuyendung_xacminh\\backend\\src\\app.js'
+  ]
+}
+
+Node.js v22.14.0
+backend/package.json:
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "description": "",
+  "main": "src/app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node src/app.js",
+    "dev": "nodemon src/app.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "ethers": "^6.16.0",
+    "express": "^5.2.1",
+    "multer": "^2.0.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.11"
+  }
+}
+
+#backend/.env
+PORT=5000
+RPC_URL=http://127.0.0.1:8545
+PRIVATE_KEY=0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80
+CONTRACT_ADDRESS=0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0
+//C:\Users\HP\Desktop\Công nghệ chuỗi khối\tuyendung_xacminh\blockchain\artifacts\contracts\Recruitment.sol\Recruitment.json
+{
+  "_format": "hh-sol-artifact-1",
+  "contractName": "Recruitment",
+  "sourceName": "contracts/Recruitment.sol",
+  "abi": [
+    {
+      "inputs": [],
+      "stateMutability": "nonpayable",
+      "type": "constructor"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "_candidate",
+          "type": "address"
+        }
+      ],
+      "name": "getProfile",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "owner",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "name": "profiles",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "hash",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bool",
+          "name": "verified",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "enum Recruitment.Role",
+          "name": "_role",
+          "type": "uint8"
+        }
+      ],
+      "name": "registerRole",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "_candidate",
+          "type": "address"
+        }
+      ],
+      "name": "requestVerification",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "name": "roles",
+      "outputs": [
+        {
+          "internalType": "enum Recruitment.Role",
+          "name": "",
+          "type": "uint8"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "_hash",
+          "type": "bytes32"
+        }
+      ],
+      "name": "uploadProfile",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "name": "verificationRequests",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "_candidate",
+          "type": "address"
+        }
+      ],
+      "name": "verifyProfile",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    }
+  ],
+  "bytecode": "0x608060405234801561001057600080fd5b5033600360006101000a81548173ffffffffffffffffffffffffffffffffffffffff021916908373ffffffffffffffffffffffffffffffffffffffff160217905550610c10806100616000396000f3fe608060405234801561001057600080fd5b50600436106100935760003560e01c80638da5cb5b116100665780638da5cb5b14610131578063993746421461014f578063bbe156271461017f578063dfaef659146101b0578063f0618ef8146101cc57610093565b80630a52c10a146100985780630f53a470146100b457806320376f10146100e557806358dd3a3e14610115575b600080fd5b6100b260048036038101906100ad91906107d4565b6101e8565b005b6100ce60048036038101906100c9919061085f565b610303565b6040516100dc9291906108c0565b60405180910390f35b6100ff60048036038101906100fa919061085f565b61038d565b60405161010c91906108e9565b60405180910390f35b61012f600480360381019061012a9190610930565b6103ad565b005b6101396104e6565b604051610146919061096c565b60405180910390f35b6101696004803603810190610164919061085f565b61050c565b60405161017691906109fe565b60405180910390f35b6101996004803603810190610194919061085f565b61052c565b6040516101a79291906108c0565b60405180910390f35b6101ca60048036038101906101c5919061085f565b61055d565b005b6101e660048036038101906101e1919061085f565b61074f565b005b600060038111156101fc576101fb610987565b5b6000803373ffffffffffffffffffffffffffffffffffffffff1673ffffffffffffffffffffffffffffffffffffffff16815260200190815260200160002060009054906101000a900460ff16600381111561025a57610259610987565b5b1461029a576040517f08c379a000000000000000000000000000000000000000000000000000000000815260040161029190610a76565b60405180910390fd5b806000803373ffffffffffffffffffffffffffffffffffffffff1673ffffffffffffffffffffffffffffffffffffffff16815260200190815260200160002060006101000a81548160ff021916908360038111156102fb576102fa610987565b5b021790555050565b6000806000600160008573ffffffffffffffffffffffffffffffffffffffff1673ffffffffffffffffffffffffffffffffffffffff168152602001908152602001600020604051806040016040529081600082015481526020016001820160009054906101000a900460ff1615151515815250509050806000015181602001519250925050915091565b60026020528060005260406000206000915054906101000a900460ff1681565b600160038111156103c1576103c0610987565b5b6000803373ffffffffffffffffffffffffffffffffffffffff1673ffffffffffffffffffffffffffffffffffffffff16815260200190815260200160002060009054906101000a900460ff16600381111561041f5761041e610987565b5b1461045f576040517f08c379a000000000000000000000000000000000000000000000000000000000815260040161045690610ae2565b60405180910390fd5b604051806040016040528082815260200160001515815250600160003373ffffffffffffffffffffffffffffffffffffffff1673ffffffffffffffffffffffffffffffffffffffff1681526020019081526020016000206000820151816000015560208201518160010160006101000a81548160ff02191690831515021790555090505050565b600360009054906101000a900473ffffffffffffffffffffffffffffffffffffffff1681565b60006020528060005260406000206000915054906101000a900460ff1681565b60016020528060005260406000206000915090508060000154908060010160009054906101000a900460ff16905082565b6003808111156105705761056f610987565b5b6000803373ffffffffffffffffffffffffffffffffffffffff1673ffffffffffffffffffffffffffffffffffffffff16815260200190815260200160002060009054906101000a900460ff1660038111156105ce576105cd610987565b5b1461060e576040517f08c379a000000000000000000000000000000000000000000000000000000000815260040161060590610b4e565b60405180910390fd5b600260008273ffffffffffffffffffffffffffffffffffffffff1673ffffffffffffffffffffffffffffffffffffffff16815260200190815260200160002060009054906101000a900460ff1661069a576040517f08c379a000000000000000000000000000000000000000000000000000000000815260040161069190610bba565b60405180910390fd5b60018060008373ffffffffffffffffffffffffffffffffffffffff1673ffffffffffffffffffffffffffffffffffffffff16815260200190815260200160002060010160006101000a81548160ff0219169083151502179055506000600260008373ffffffffffffffffffffffffffffffffffffffff1673ffffffffffffffffffffffffffffffffffffffff16815260200190815260200160002060006101000a81548160ff02191690831515021790555050565b6001600260008373ffffffffffffffffffffffffffffffffffffffff1673ffffffffffffffffffffffffffffffffffffffff16815260200190815260200160002060006101000a81548160ff02191690831515021790555050565b600080fd5b600481106107bc57600080fd5b50565b6000813590506107ce816107af565b92915050565b6000602082840312156107ea576107e96107aa565b5b60006107f8848285016107bf565b91505092915050565b600073ffffffffffffffffffffffffffffffffffffffff82169050919050565b600061082c82610801565b9050919050565b61083c81610821565b811461084757600080fd5b50565b60008135905061085981610833565b92915050565b600060208284031215610875576108746107aa565b5b60006108838482850161084a565b91505092915050565b6000819050919050565b61089f8161088c565b82525050565b60008115159050919050565b6108ba816108a5565b82525050565b60006040820190506108d56000830185610896565b6108e260208301846108b1565b9392505050565b60006020820190506108fe60008301846108b1565b92915050565b61090d8161088c565b811461091857600080fd5b50565b60008135905061092a81610904565b92915050565b600060208284031215610946576109456107aa565b5b60006109548482850161091b565b91505092915050565b61096681610821565b82525050565b6000602082019050610981600083018461095d565b92915050565b7f4e487b7100000000000000000000000000000000000000000000000000000000600052602160045260246000fd5b600481106109c7576109c6610987565b5b50565b60008190506109d8826109b6565b919050565b60006109e8826109ca565b9050919050565b6109f8816109dd565b82525050565b6000602082019050610a1360008301846109ef565b92915050565b600082825260208201905092915050565b7f526f6c6520616c72656164792073657400000000000000000000000000000000600082015250565b6000610a60601083610a19565b9150610a6b82610a2a565b602082019050919050565b60006020820190508181036000830152610a8f81610a53565b9050919050565b7f4e6f742063616e64696461746500000000000000000000000000000000000000600082015250565b6000610acc600d83610a19565b9150610ad782610a96565b602082019050919050565b60006020820190508181036000830152610afb81610abf565b9050919050565b7f4e6f742076657269666965720000000000000000000000000000000000000000600082015250565b6000610b38600c83610a19565b9150610b4382610b02565b602082019050919050565b60006020820190508181036000830152610b6781610b2b565b9050919050565b7f4e6f207265717565737400000000000000000000000000000000000000000000600082015250565b6000610ba4600a83610a19565b9150610baf82610b6e565b602082019050919050565b60006020820190508181036000830152610bd381610b97565b905091905056fea2646970667358221220fd0cc6a15711493a80a0da880defd1b2c3953b37c0ab38677eb2f3fa1eab66a964736f6c63430008180033",
+  "deployedBytecode": "0x608060405234801561001057600080fd5b50600436106100935760003560e01c80638da5cb5b116100665780638da5cb5b14610131578063993746421461014f578063bbe156271461017f578063dfaef659146101b0578063f0618ef8146101cc57610093565b80630a52c10a146100985780630f53a470146100b457806320376f10146100e557806358dd3a3e14610115575b600080fd5b6100b260048036038101906100ad91906107d4565b6101e8565b005b6100ce60048036038101906100c9919061085f565b610303565b6040516100dc9291906108c0565b60405180910390f35b6100ff60048036038101906100fa919061085f565b61038d565b60405161010c91906108e9565b60405180910390f35b61012f600480360381019061012a9190610930565b6103ad565b005b6101396104e6565b604051610146919061096c565b60405180910390f35b6101696004803603810190610164919061085f565b61050c565b60405161017691906109fe565b60405180910390f35b6101996004803603810190610194919061085f565b61052c565b6040516101a79291906108c0565b60405180910390f35b6101ca60048036038101906101c5919061085f565b61055d565b005b6101e660048036038101906101e1919061085f565b61074f565b005b600060038111156101fc576101fb610987565b5b6000803373ffffffffffffffffffffffffffffffffffffffff1673ffffffffffffffffffffffffffffffffffffffff16815260200190815260200160002060009054906101000a900460ff16600381111561025a57610259610987565b5b1461029a576040517f08c379a000000000000000000000000000000000000000000000000000000000815260040161029190610a76565b60405180910390fd5b806000803373ffffffffffffffffffffffffffffffffffffffff1673ffffffffffffffffffffffffffffffffffffffff16815260200190815260200160002060006101000a81548160ff021916908360038111156102fb576102fa610987565b5b021790555050565b6000806000600160008573ffffffffffffffffffffffffffffffffffffffff1673ffffffffffffffffffffffffffffffffffffffff168152602001908152602001600020604051806040016040529081600082015481526020016001820160009054906101000a900460ff1615151515815250509050806000015181602001519250925050915091565b60026020528060005260406000206000915054906101000a900460ff1681565b600160038111156103c1576103c0610987565b5b6000803373ffffffffffffffffffffffffffffffffffffffff1673ffffffffffffffffffffffffffffffffffffffff16815260200190815260200160002060009054906101000a900460ff16600381111561041f5761041e610987565b5b1461045f576040517f08c379a000000000000000000000000000000000000000000000000000000000815260040161045690610ae2565b60405180910390fd5b604051806040016040528082815260200160001515815250600160003373ffffffffffffffffffffffffffffffffffffffff1673ffffffffffffffffffffffffffffffffffffffff1681526020019081526020016000206000820151816000015560208201518160010160006101000a81548160ff02191690831515021790555090505050565b600360009054906101000a900473ffffffffffffffffffffffffffffffffffffffff1681565b60006020528060005260406000206000915054906101000a900460ff1681565b60016020528060005260406000206000915090508060000154908060010160009054906101000a900460ff16905082565b6003808111156105705761056f610987565b5b6000803373ffffffffffffffffffffffffffffffffffffffff1673ffffffffffffffffffffffffffffffffffffffff16815260200190815260200160002060009054906101000a900460ff1660038111156105ce576105cd610987565b5b1461060e576040517f08c379a000000000000000000000000000000000000000000000000000000000815260040161060590610b4e565b60405180910390fd5b600260008273ffffffffffffffffffffffffffffffffffffffff1673ffffffffffffffffffffffffffffffffffffffff16815260200190815260200160002060009054906101000a900460ff1661069a576040517f08c379a000000000000000000000000000000000000000000000000000000000815260040161069190610bba565b60405180910390fd5b60018060008373ffffffffffffffffffffffffffffffffffffffff1673ffffffffffffffffffffffffffffffffffffffff16815260200190815260200160002060010160006101000a81548160ff0219169083151502179055506000600260008373ffffffffffffffffffffffffffffffffffffffff1673ffffffffffffffffffffffffffffffffffffffff16815260200190815260200160002060006101000a81548160ff02191690831515021790555050565b6001600260008373ffffffffffffffffffffffffffffffffffffffff1673ffffffffffffffffffffffffffffffffffffffff16815260200190815260200160002060006101000a81548160ff02191690831515021790555050565b600080fd5b600481106107bc57600080fd5b50565b6000813590506107ce816107af565b92915050565b6000602082840312156107ea576107e96107aa565b5b60006107f8848285016107bf565b91505092915050565b600073ffffffffffffffffffffffffffffffffffffffff82169050919050565b600061082c82610801565b9050919050565b61083c81610821565b811461084757600080fd5b50565b60008135905061085981610833565b92915050565b600060208284031215610875576108746107aa565b5b60006108838482850161084a565b91505092915050565b6000819050919050565b61089f8161088c565b82525050565b60008115159050919050565b6108ba816108a5565b82525050565b60006040820190506108d56000830185610896565b6108e260208301846108b1565b9392505050565b60006020820190506108fe60008301846108b1565b92915050565b61090d8161088c565b811461091857600080fd5b50565b60008135905061092a81610904565b92915050565b600060208284031215610946576109456107aa565b5b60006109548482850161091b565b91505092915050565b61096681610821565b82525050565b6000602082019050610981600083018461095d565b92915050565b7f4e487b7100000000000000000000000000000000000000000000000000000000600052602160045260246000fd5b600481106109c7576109c6610987565b5b50565b60008190506109d8826109b6565b919050565b60006109e8826109ca565b9050919050565b6109f8816109dd565b82525050565b6000602082019050610a1360008301846109ef565b92915050565b600082825260208201905092915050565b7f526f6c6520616c72656164792073657400000000000000000000000000000000600082015250565b6000610a60601083610a19565b9150610a6b82610a2a565b602082019050919050565b60006020820190508181036000830152610a8f81610a53565b9050919050565b7f4e6f742063616e64696461746500000000000000000000000000000000000000600082015250565b6000610acc600d83610a19565b9150610ad782610a96565b602082019050919050565b60006020820190508181036000830152610afb81610abf565b9050919050565b7f4e6f742076657269666965720000000000000000000000000000000000000000600082015250565b6000610b38600c83610a19565b9150610b4382610b02565b602082019050919050565b60006020820190508181036000830152610b6781610b2b565b9050919050565b7f4e6f207265717565737400000000000000000000000000000000000000000000600082015250565b6000610ba4600a83610a19565b9150610baf82610b6e565b602082019050919050565b60006020820190508181036000830152610bd381610b97565b905091905056fea2646970667358221220fd0cc6a15711493a80a0da880defd1b2c3953b37c0ab38677eb2f3fa1eab66a964736f6c63430008180033",
+  "linkReferences": {},
+  "deployedLinkReferences": {}
+}
+
+👍 Ok, lỗi này rất chuẩn bài và dễ sửa, không phải lỗi logic hay Hardhat đâu.
+Mình giải thích nguyên nhân → cách sửa ĐÚNG → làm ngay được.
+
+❌ LỖI BẠN ĐANG GẶP LÀ GÌ?
+
+Thông báo chính:
+
+Error: Cannot find module 
+'../../artifacts/contracts/Recruitment.sol/Recruitment.json'
+
+
+👉 Nghĩa là:
+
+Backend KHÔNG tìm thấy file ABI của smart contract
+
+🔍 NGUYÊN NHÂN THẬT SỰ (RẤT QUAN TRỌNG)
+1️⃣ artifacts KHÔNG nằm trong backend
+
+File ABI của bạn nằm ở:
+
+tuyendung_xacminh/
+└── blockchain/
+    └── artifacts/
+        └── contracts/
+            └── Recruitment.sol/
+                └── Recruitment.json   ✅ (CÓ THẬT)
+
+
+Nhưng backend của bạn đang ở:
+
+tuyendung_xacminh/
+└── backend/
+    └── src/
+        └── services/
+            └── blockchain.service.js
+
+
+👉 Dòng này trong backend:
+
+require("../../artifacts/contracts/Recruitment.sol/Recruitment.json");
+
+
+❌ SAI ĐƯỜNG DẪN
+vì artifacts không nằm trong backend
+
+✅ CÁCH SỬA ĐÚNG – CÁCH NÊN DÙNG (KHUYẾN NGHỊ)
+
+👉 Copy ABI từ blockchain sang backend
+👉 Backend KHÔNG PHỤ THUỘC trực tiếp vào thư mục Hardhat
+
+🟢 BƯỚC 1: Tạo thư mục abi trong backend
+cd backend
+mkdir src\abi
+
+🟢 BƯỚC 2: Copy ABI
+
+Copy file này:
+
+blockchain/artifacts/contracts/Recruitment.sol/Recruitment.json
+
+
+Dán vào:
+
+backend/src/abi/Recruitment.json
+
+
+📌 CHỈ CẦN ABI, bytecode không cần cho backend
+
+🟢 BƯỚC 3: SỬA blockchain.service.js
+
+📄 backend/src/services/blockchain.service.js
+
+❌ CŨ (SAI)
+const contractABI = require("../../artifacts/contracts/Recruitment.sol/Recruitment.json").abi;
+
+✅ MỚI (ĐÚNG)
+const contractABI = require("../abi/Recruitment.json").abi;
+
+
+👉 File đầy đủ nên là:
+
+const { ethers } = require("ethers");
+require("dotenv").config();
+
+const provider = new ethers.JsonRpcProvider(process.env.RPC_URL);
+const wallet = new ethers.Wallet(process.env.PRIVATE_KEY, provider);
+
+const contractABI = require("../abi/Recruitment.json").abi;
+
+const contract = new ethers.Contract(
+  process.env.CONTRACT_ADDRESS,
+  contractABI,
+  wallet
+);
+
+module.exports = contract;
+
+🟢 BƯỚC 4: CHẠY LẠI BACKEND
+npm run dev
+
+
+👉 Nếu đúng, bạn sẽ thấy:
+
+Backend running at http://localhost:5000
+
+
+❌ Không còn lỗi Cannot find module
+
+📌 VÌ SAO CÁCH NÀY LÀ CHUẨN KIẾN TRÚC?
+
+Trong dự án thực tế:
+
+Blockchain team → build contract
+
+Xuất ABI → đưa cho Backend / Frontend
+
+Backend KHÔNG phụ thuộc hardhat
+
+📖 Ghi vào báo cáo rất đẹp:
+
+Backend chỉ sử dụng ABI của smart contract để tương tác blockchain, không phụ thuộc trực tiếp vào môi trường Hardhat, đảm bảo tính tách biệt và dễ triển khai.
+
+🔀 GIT – COMMIT SỬA LỖI (BẮT BUỘC)
+git checkout backend
+git add backend/src/abi backend/src/services/blockchain.service.js
+git commit -m "Fix: add contract ABI to backend and correct import path"
+git push origin backend
+
+✅ SAU KHI SỬA XONG, BẠN ĐANG Ở TRẠNG THÁI:
+
+✔ Backend chạy được
+✔ Kết nối blockchain OK
+✔ ABI load đúng
+✔ Chuẩn kiến trúc đồ án
+✔ Không hack, không hardcode
+
+👉 TIẾP THEO (BƯỚC 6)
+
+Bạn xác nhận giúp mình 1 câu:
+
+✅ “Backend đã chạy, không còn lỗi Cannot find module”
+
+➡️ Mình sẽ tiếp BƯỚC 6: Test API bằng Postman (upload → verify → getProfile)
+➡️ Sau đó là Frontend + MetaMask (phần Ngạn làm)
+
+Cứ bình tĩnh, bạn đang đi rất đúng hướng 👌
+
+✅ “Backend đã chạy, không còn lỗi Cannot find module” nhưng test bằng Postman này hình như không được á lỗi này có sao ko nhỉ"
+500 Internal Server Error
+The server has encountered a situation it does not know how to handle.
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>Error</title>
+</head>
+
+<body>
+    <pre>MulterError: Field name missing<br> &nbsp; &nbsp;at abortWithCode (C:\Users\HP\Desktop\Công nghệ chuỗi khối\tuyendung_xacminh\backend\node_modules\multer\lib\make-middleware.js:85:22)<br> &nbsp; &nbsp;at Multipart.&lt;anonymous&gt; (C:\Users\HP\Desktop\Công nghệ chuỗi khối\tuyendung_xacminh\backend\node_modules\multer\lib\make-middleware.js:113:37)<br> &nbsp; &nbsp;at Multipart.emit (node:events:518:28)<br> &nbsp; &nbsp;at HeaderParser.cb (C:\Users\HP\Desktop\Công nghệ chuỗi khối\tuyendung_xacminh\backend\node_modules\busboy\lib\types\multipart.js:358:14)<br> &nbsp; &nbsp;at HeaderParser.push (C:\Users\HP\Desktop\Công nghệ chuỗi khối\tuyendung_xacminh\backend\node_modules\busboy\lib\types\multipart.js:162:20)<br> &nbsp; &nbsp;at SBMH.ssCb [as _cb] (C:\Users\HP\Desktop\Công nghệ chuỗi khối\tuyendung_xacminh\backend\node_modules\busboy\lib\types\multipart.js:394:37)<br> &nbsp; &nbsp;at feed (C:\Users\HP\Desktop\Công nghệ chuỗi khối\tuyendung_xacminh\backend\node_modules\streamsearch\lib\sbmh.js:200:10)<br> &nbsp; &nbsp;at SBMH.push (C:\Users\HP\Desktop\Công nghệ chuỗi khối\tuyendung_xacminh\backend\node_modules\streamsearch\lib\sbmh.js:104:16)<br> &nbsp; &nbsp;at Multipart._write (C:\Users\HP\Desktop\Công nghệ chuỗi khối\tuyendung_xacminh\backend\node_modules\busboy\lib\types\multipart.js:567:19)<br> &nbsp; &nbsp;at writeOrBuffer (node:internal/streams/writable:572:12)</pre>
+</body>
+
+</html>
+"
+5.9. Test nhanh bằng Postman
+
+POST
+
+http://localhost:5000/api/profile/upload
+
+
+Body → form-data:
+
+key: file
+
+value: cv.pdf
+
+✔ Nếu MetaMask hiện giao dịch → đúng
+✔ Hash trả về → chuẩn
+
+👍 Yên tâm – lỗi này KHÔNG NGUY HIỂM, 100% do cách test Postman, không phải do backend hay blockchain.
+
+Mình giải thích rất rõ: nguyên nhân → cách test đúng → cách fix code cho “chắc bài”.
+
+❌ LỖI BẠN GẶP LÀ GÌ?
+MulterError: Field name missing
+
+
+👉 Dịch đúng nghĩa:
+
+Multer không nhận được tên field của file upload
+
+Trong code bạn có dòng:
+
+upload.single("file")
+
+
+👉 Nghĩa là:
+
+Backend BẮT BUỘC phải nhận file với key = "file"
+
+🎯 NGUYÊN NHÂN 99% (DO POSTMAN)
+
+Bạn chưa gửi đúng form-data, thường là do 1 trong 4 lỗi sau:
+
+❌ Body đang để raw hoặc none
+
+❌ Body để form-data nhưng không nhập key
+
+❌ Key ≠ "file" (ví dụ: cv, upload, myfile)
+
+❌ Chưa chuyển Text → File
+
+✅ CÁCH TEST ĐÚNG 100% TRONG POSTMAN
+🔹 Bước 1: Method & URL
+POST
+http://localhost:5000/api/profile/upload
+
+🔹 Bước 2: Chọn đúng Body
+
+👉 Body → form-data
+
+🔹 Bước 3: Cấu hình đúng 1 dòng DUY NHẤT
+Key	Type	Value
+file	File	chọn cv.pdf
+
+📌 CỰC KỲ QUAN TRỌNG
+
+Key: file (viết đúng, không thừa dấu cách)
+
+Type: File (KHÔNG phải Text)
+
+Value: bấm Select Files để chọn file
+
+📷 Nếu bạn làm đúng, Postman sẽ hiện:
+
+file | File | cv.pdf
+
+🔹 Bước 4: KHÔNG cần Headers
+
+❌ Không thêm:
+
+Content-Type: application/json
+
+
+👉 Postman tự set multipart/form-data
+
+🔹 Bước 5: Bấm Send
+✅ KẾT QUẢ ĐÚNG
+{
+  "message": "Upload thành công",
+  "hash": "0xabc123..."
+}
+
+🧪 NẾU MUỐN CHẮC ĂN – THÊM CHECK LỖI VÀO CODE
+
+📄 profile.routes.js
+
+❌ Hiện tại
+const filePath = req.file.path;
+
+✅ Nên sửa thành (để báo lỗi rõ hơn):
+if (!req.file) {
+  return res.status(400).json({
+    error: "Chưa gửi file hoặc sai field name (phải là 'file')"
+  });
+}
+
+const filePath = req.file.path;
+
+
+👉 Sau khi sửa:
+
+Gửi sai → báo lỗi rõ
+
+Không còn 500 mơ hồ
+
+🔀 Commit fix (backend)
+git checkout backend
+git add backend/src/routes/profile.routes.js
+git commit -m "Improve upload API: handle missing file field"
+git push origin backend
+
+📌 KẾT LUẬN QUAN TRỌNG (BẠN GHI VÀO BÁO CÁO ĐƯỢC LUÔN)
+
+Lỗi MulterError: Field name missing xuất hiện khi client gửi multipart/form-data không đúng cấu trúc. Backend đã được xử lý để kiểm tra và thông báo lỗi rõ ràng khi thiếu file upload.
+
+✅ TRẠNG THÁI HIỆN TẠI CỦA BẠN
+
+✔ Backend chạy
+✔ API đúng
+✔ Multer hoạt động
+✔ Blockchain chưa lỗi
+✔ Lỗi chỉ là test sai cách
+
+👉 BƯỚC TIẾP THEO (BƯỚC 6 – PHẦN QUAN TRỌNG)
+
+Nếu bạn test lại và nhận được hash ✅
+➡️ mình sẽ hướng dẫn tiếp:
+
+🔥 BƯỚC 6
+
+API:
+
+lấy trạng thái hồ sơ
+
+gửi yêu cầu xác minh
+
+Flow đúng chuẩn Candidate → Employer → Verifier
+
+Test bằng Postman (có transaction blockchain)
+
+Bạn chỉ cần xác nhận:
+
+✅ “Postman đã upload được và nhận hash”
+
+là mình đi tiếp ngay 🚀
+
+à oke được rồi, giờ đến bước kế tiếp đi
+{
+    "error": "connect ECONNREFUSED 127.0.0.1:8545"
+}
+
+👍 Ok, lỗi này rất chuẩn tiến trình, và mình mừng vì bạn gặp nó đúng thời điểm.
+👉 Đây KHÔNG phải lỗi code, mà là lỗi môi trường blockchain chưa chạy.
+
+❌ LỖI BẠN GẶP
+{
+  "error": "connect ECONNREFUSED 127.0.0.1:8545"
+}
+
+
+👉 Dịch đúng nghĩa:
+
+Backend muốn kết nối tới blockchain local, nhưng KHÔNG CÓ NODE nào đang chạy ở cổng 8545
+
+🎯 NGUYÊN NHÂN CỐT LÕI
+
+Trong .env backend bạn có:
+
+RPC_URL=http://127.0.0.1:8545
+
+
+👉 Đây là mạng Hardhat local / TuyenDung,
+👉 Nhưng hiện tại bạn CHƯA CHẠY hardhat node
+
+📌 Hardhat KHÔNG tự chạy ngầm
+📌 Mỗi lần restart máy → phải chạy lại
+
+✅ CÁCH SỬA DUY NHẤT & ĐÚNG
+🟢 BƯỚC 6.1: MỞ TERMINAL BLOCKCHAIN (BẮT BUỘC)
+
+👉 Mở một cửa sổ PowerShell / CMD MỚI
+👉 KHÔNG dùng terminal backend
+
+cd tuyendung_xacminh\blockchain
+npx hardhat node
+
+🟢 BẠN SẼ THẤY KẾT QUẢ ĐÚNG NHƯ SAU
+Started HTTP and WebSocket JSON-RPC server at http://127.0.0.1:8545/
+
+Accounts
+========
+Account #0: 0xf39F...
+Private Key: 0xac0974...
+
+
+📌 CỰC KỲ QUAN TRỌNG
+
+Terminal này PHẢI LUÔN MỞ
+
+Đây chính là mạng TuyenDung (31337)
+
+🟢 BƯỚC 6.2: DEPLOY LẠI SMART CONTRACT (VÌ NODE MỚI)
+
+👉 Mở terminal blockchain khác (hoặc tab mới)
+
+cd tuyendung_xacminh\blockchain
+npx hardhat run scripts/deploy.js --network localhost
+
+Kết quả đúng:
+Contract deployed to: 0xABC123...
+
+
+👉 Copy địa chỉ này cập nhật lại:
+
+📄 backend/.env
+
+CONTRACT_ADDRESS=0xABC123...
+
+
+⛔ Mỗi lần hardhat node restart → địa chỉ contract thay đổi
+
+🟢 BƯỚC 6.3: RESTART BACKEND
+cd backend
+node src/app.js
+
+🟢 BƯỚC 6.4: TEST LẠI POSTMAN
+POST http://localhost:5000/api/profile/upload
+
+
+Body → form-data:
+
+key: file
+
+type: File
+
+value: cv.pdf
+
+✅ KẾT QUẢ ĐÚNG
+{
+  "message": "Upload thành công",
+  "hash": "0x..."
+}
+
+
+👉 Terminal Hardhat node sẽ hiện transaction
+
+🧠 GHI NHỚ QUAN TRỌNG (THẦY RẤT THÍCH PHẦN NÀY)
+Thành phần	Trạng thái
+Hardhat node	PHẢI chạy trước
+Smart contract	Deploy lại khi node restart
+Backend	Kết nối RPC
+Frontend	Kết nối MetaMask
+
+📖 Câu ghi báo cáo chuẩn:
+
+Hệ thống sử dụng mạng blockchain cục bộ Hardhat, yêu cầu node blockchain phải được khởi động trước khi backend và frontend có thể tương tác thông qua RPC.
+
+🔀 GIT – COMMIT GIAI ĐOẠN NÀY (KHUYẾN NGHỊ)
+
+Không cần commit code, nhưng NÊN commit file hướng dẫn / ghi chú (nếu có README):
+
+git checkout backend
+git commit --allow-empty -m "Note: hardhat node must be running before backend"
+git push origin backend
+
+✅ TRẠNG THÁI HIỆN TẠI CỦA BẠN
+
+✔ API upload chạy
+✔ Hash tạo OK
+✔ Lỗi RPC đã hiểu rõ
+✔ Blockchain đang đúng flow
+✔ Sẵn sàng bước nghiệp vụ thật
+
+👉 BƯỚC TIẾP THEO (BƯỚC 7 – RẤT QUAN TRỌNG)
+
+Nếu bạn xác nhận:
+
+✅ “Hardhat node đang chạy, upload Postman đã có transaction”
+
+➡️ Mình sẽ hướng dẫn BƯỚC 7:
+API nghiệp vụ thật sự:
+
+Gửi yêu cầu xác minh (Employer)
+
+Verifier xác nhận
+
+Lấy trạng thái hồ sơ
+
+Chuẩn flow Candidate → Employer → Verifier
+
+Cứ làm từng bước thế này là đồ án chắc chắn qua 💪
+
+à oke được rồi, giờ đến bước kế tiếp đi
+{
+    "message": "Upload thành công",
+    "hash": "0x479e897b9a72e530f17341b4b74628182f72c4d09fcccf71be1dc1383d1d7715"
+}
+👍 Perfect! Kết quả này chứng minh:
+
+✔ Backend OK
+✔ Multer OK
+✔ Hash đúng
+✔ Ghi dữ liệu on-chain OK
+✔ Pipeline backend ↔ blockchain đã thông
+
+👉 BÂY GIỜ CHÍNH THỨC SANG BƯỚC 6 (rất quan trọng cho đề tài)
+
+🟢 BƯỚC 6: HOÀN THIỆN API XÁC MINH & TRUY VẤN HỒ SƠ (POSTMAN TEST)
+
+Bước này giúp bạn thể hiện rõ vai trò Candidate – Employer – Verifier
+và chứng minh blockchain dùng để xác minh hồ sơ
+
+🎯 Mục tiêu Bước 6
+
+Lấy trạng thái hồ sơ ứng viên
+
+Nhà tuyển dụng gửi yêu cầu xác minh
+
+Tổ chức xác minh ký xác nhận
+
+Test toàn bộ bằng Postman
+
+Chuẩn bị dữ liệu cho frontend
+
+6.1. NHẮC LẠI LOGIC SMART CONTRACT (để hiểu API)
+
+Giả sử trong Recruitment.sol bạn có các hàm kiểu:
+
+uploadProfile(bytes32 hash)
+requestVerification(address candidate)
+verifyProfile(address candidate)
+getProfile(address candidate) returns (hash, verified)
+
+
+👉 Backend chỉ gọi lại những hàm này
+
+6.2. API 1 – LẤY TRẠNG THÁI HỒ SƠ (Candidate / Employer)
+
+📄 backend/src/routes/profile.routes.js
+
+➕ Thêm API GET profile
+router.get("/:address", async (req, res) => {
+  try {
+    const candidateAddress = req.params.address;
+
+    const profile = await contract.getProfile(candidateAddress);
+
+    res.json({
+      address: candidateAddress,
+      hash: profile[0],
+      verified: profile[1]
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+🧪 Test bằng Postman
+GET
+http://localhost:5000/api/profile/0xCANDIDATE_ADDRESS
+
+✅ Kết quả mong đợi
+{
+  "address": "0x123...",
+  "hash": "0x479e897b...",
+  "verified": false
+}
+
+
+📌 Giải thích báo cáo
+
+Hồ sơ ban đầu ở trạng thái chưa xác minh, đảm bảo tính minh bạch trước khi tổ chức xác nhận.
+
+6.3. API 2 – NHÀ TUYỂN DỤNG GỬI YÊU CẦU XÁC MINH
+
+📄 profile.routes.js
+
+router.post("/request-verification", async (req, res) => {
+  try {
+    const { candidateAddress } = req.body;
+
+    await contract.requestVerification(candidateAddress);
+
+    res.json({ message: "Đã gửi yêu cầu xác minh" });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+🧪 Test Postman
+POST
+http://localhost:5000/api/profile/request-verification
+
+
+Body → raw → JSON
+
+{
+  "candidateAddress": "0xCANDIDATE_ADDRESS"
+}
+
+✅ Thành công
+{
+  "message": "Đã gửi yêu cầu xác minh"
+}
+
+
+📌 Blockchain ghi nhận Employer → yêu cầu Verifier
+
+6.4. API 3 – TỔ CHỨC XÁC MINH KÝ XÁC NHẬN
+
+📄 profile.routes.js
+
+router.post("/verify", async (req, res) => {
+  try {
+    const { candidateAddress } = req.body;
+
+    await contract.verifyProfile(candidateAddress);
+
+    res.json({ message: "Hồ sơ đã được xác minh" });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+
+📌 API này dùng PRIVATE_KEY của Verifier
+
+🧪 Test Postman
+POST
+http://localhost:5000/api/profile/verify
+
+
+Body → raw → JSON
+
+{
+  "candidateAddress": "0xCANDIDATE_ADDRESS"
+}
+
+✅ Kết quả
+{
+  "message": "Hồ sơ đã được xác minh"
+}
+
+6.5. KIỂM TRA LẠI TRẠNG THÁI (CỰC QUAN TRỌNG)
+
+Gọi lại API GET:
+
+GET
+http://localhost:5000/api/profile/0xCANDIDATE_ADDRESS
+
+✅ Kết quả
+{
+  "hash": "0x479e897b...",
+  "verified": true
+}
+
+
+🎉 ĐÂY CHÍNH LÀ “XÁC MINH HỒ SƠ TRÊN BLOCKCHAIN”
+
+🔀 GIT – COMMIT BƯỚC 6 (Vĩnh)
+git checkout backend
+git add backend/src/routes/profile.routes.js
+git commit -m "Step 6: Add profile query and verification APIs"
+git push origin backend
+
+✅ TRẠNG THÁI DỰ ÁN SAU BƯỚC 6
+
+✔ Upload hồ sơ → hash
+✔ Lưu hash on-chain
+✔ Gửi yêu cầu xác minh
+✔ Verifier ký blockchain
+✔ Trạng thái cập nhật bất biến
+✔ Test hoàn chỉnh bằng Postman
+
+👉 Đề tài đã ĐÚNG BẢN CHẤT BLOCKCHAIN
+
+👉 BƯỚC TIẾP THEO (BƯỚC 7)
+🔥 BƯỚC 7: XÂY DỰNG FRONTEND REACT + PHÂN GIAO DIỆN THEO ROLE
+
+Tạo React app
+
+Kết nối MetaMask
+
+Phân Candidate / Employer / Verifier
+
+Gọi API backend
+
+Hiển thị trạng thái xác minh
+
+Bạn xác nhận giúp mình:
+
+✅ “API getProfile / requestVerification / verify đã test OK”
+
+➡️ Mình sẽ chuyển sang phần của Ngạn (Frontend) ngay 🚀

@@ -1,0 +1,355 @@
+Rất tốt 👍 Đề tài của bạn **phù hợp – đúng bản chất blockchain – và đủ “độ khó” cho đồ án/khóa luận**.
+Mình sẽ **hướng dẫn TỪ ĐẦU → CUỐI**, **theo đúng 11 bước bạn yêu cầu**, kèm **phân công rõ cho từng người**, **kiến trúc hệ thống**, **role**, **GitHub branch**, và **ví dụ quy trình hoàn chỉnh**.
+
+> 📌 **Ngôn ngữ mình dùng: Tiếng Việt**
+> 📌 **Triển khai theo hướng thực tế – có thể code được ngay**
+> 📌 **Không vi phạm lý thuyết blockchain** (mình sẽ giải thích rõ phần role)
+
+---
+
+# I. KIẾN TRÚC TỔNG THỂ HỆ THỐNG
+
+## 1. Mô hình kiến trúc (3-layer)
+
+```
+┌──────────────────────┐
+│     Frontend (React) │
+│  - MetaMask Login    │
+│  - UI theo Role      │
+└─────────▲────────────┘
+          │ REST API + Web3
+┌─────────┴────────────┐
+│     Backend (Node)   │
+│  - API logic         │
+│  - Upload file       │
+│  - Gọi smart contract│
+└─────────▲────────────┘
+          │ RPC
+┌─────────┴────────────┐
+│   Blockchain Layer   │
+│  - Smart Contract    │
+│  - Lưu hash hồ sơ    │
+│  - Trạng thái verify │
+└──────────────────────┘
+```
+
+---
+
+## 2. Vì sao **phân role KHÔNG vi phạm blockchain?**
+
+Blockchain **KHÔNG cấm phân quyền**.
+→ Blockchain chỉ đảm bảo:
+
+* Dữ liệu **bất biến**
+* **Minh bạch**
+* **Không giả mạo**
+
+👉 Role **được kiểm soát bằng smart contract** (address nào được verify, address nào được post job)
+
+➡️ Đây gọi là **Permissioned Logic trên Public Blockchain**
+➡️ RẤT CHUẨN cho đề tài học thuật
+
+---
+
+# II. CẤU TRÚC THƯ MỤC PROJECT
+
+```
+tuyendung_xacminh/
+│
+├── frontend/        # React (Ngạn)
+│
+├── backend/         # Node.js API (Vĩnh)
+│
+├── blockchain/      # Hardhat + Solidity (Tuấn)
+│
+├── docs/            # Tài liệu, hình ảnh báo cáo
+│
+├── .gitignore
+└── README.md
+```
+
+---
+
+# III. PHÂN CÔNG NHÓM (RÕ RÀNG)
+
+| Thành viên | Vai trò    | Thư mục       |
+| ---------- | ---------- | ------------- |
+| Vĩnh       | Backend    | `/backend`    |
+| Ngạn       | Frontend   | `/frontend`   |
+| Tuấn       | Blockchain | `/blockchain` |
+
+---
+
+# IV. STEP-BY-STEP TRIỂN KHAI (11 BƯỚC)
+
+---
+
+## 🟢 BƯỚC 1: CHUẨN BỊ MÔI TRƯỜNG (CẢ NHÓM)
+
+### 1. Cài đặt bắt buộc
+
+* Node.js ≥ 18
+* Git
+* Visual Studio / VS Code
+* MetaMask (Chrome extension)
+* Postman
+
+Kiểm tra:
+
+```bash
+node -v
+npm -v
+git --version
+```
+
+---
+
+## 🟢 BƯỚC 2: TẠO MẠNG RIÊNG "TUYENDUNG" (MetaMask)
+
+### 1. Tạo mạng Hardhat local
+
+(Tuấn làm)
+
+```bash
+cd blockchain
+npm init -y
+npm install --save-dev hardhat
+npx hardhat
+```
+
+Chọn:
+
+```
+Create a JavaScript project
+```
+
+Chạy node:
+
+```bash
+npx hardhat node
+```
+
+👉 RPC: `http://127.0.0.1:8545`
+👉 ChainID: `31337`
+
+### 2. Thêm vào MetaMask
+
+* Network name: `TuyenDung`
+* RPC URL: `http://127.0.0.1:8545`
+* Chain ID: `31337`
+* Currency: `TD`
+
+---
+
+## 🟢 BƯỚC 3: VIẾT SMART CONTRACT CƠ BẢN (Tuấn)
+
+### 1. Contract: `Recruitment.sol`
+
+```solidity
+struct Profile {
+    bytes32 hash;
+    bool verified;
+}
+
+mapping(address => Profile) public profiles;
+mapping(address => bool) public verifiers;
+mapping(address => string) public roles;
+```
+
+Chức năng chính:
+
+* `registerRole(address, role)`
+* `uploadProfile(hash)`
+* `requestVerify(candidate)`
+* `verifyProfile(candidate)`
+
+👉 **Chỉ verifier mới được verify**
+
+---
+
+### 🔀 Git (Tuấn)
+
+```bash
+git checkout -b blockchain
+git add blockchain/
+git commit -m "Init smart contract Recruitment"
+git push origin blockchain
+```
+
+---
+
+## 🟢 BƯỚC 4: DEPLOY SMART CONTRACT (Tuấn)
+
+```bash
+npx hardhat run scripts/deploy.js --network localhost
+```
+
+Lưu lại:
+
+* Contract Address
+* ABI
+
+➡️ Dùng cho backend + frontend
+
+---
+
+## 🟢 BƯỚC 5: BACKEND NODE.JS (Vĩnh)
+
+### 1. Khởi tạo backend
+
+```bash
+cd backend
+npm init -y
+npm install express multer ethers cors dotenv
+```
+
+### 2. API chính
+
+| API                     | Mô tả                |
+| ----------------------- | -------------------- |
+| POST `/upload`          | Upload CV → hash     |
+| POST `/apply`           | Ứng tuyển job        |
+| POST `/verify-request`  | Gửi yêu cầu xác minh |
+| GET `/profile/:address` | Trạng thái hồ sơ     |
+
+Backend **KHÔNG lưu file thật**, chỉ:
+
+* Hash file
+* Gọi smart contract
+
+---
+
+### 🔀 Git (Vĩnh)
+
+```bash
+git checkout -b backend
+git add backend/
+git commit -m "Init backend API"
+git push origin backend
+```
+
+---
+
+## 🟢 BƯỚC 6: TEST API BẰNG POSTMAN
+
+### Ví dụ:
+
+**Upload hồ sơ**
+
+```
+POST http://localhost:5000/upload
+Body: form-data
+file: cv.pdf
+```
+
+→ Trả về:
+
+```json
+{
+  "hash": "0xabc123..."
+}
+```
+
+---
+
+## 🟢 BƯỚC 7: FRONTEND REACT (Ngạn)
+
+```bash
+cd frontend
+npx create-react-app .
+npm install ethers
+```
+
+Trang chính:
+
+* Login (MetaMask)
+* Select Role
+* Dashboard theo role
+
+---
+
+## 🟢 BƯỚC 8: LOGIN BẰNG METAMASK
+
+```js
+const provider = new ethers.BrowserProvider(window.ethereum);
+const signer = await provider.getSigner();
+const address = await signer.getAddress();
+```
+
+→ Gửi `address` lên backend
+
+---
+
+## 🟢 BƯỚC 9: KẾT NỐI FRONTEND ↔ BACKEND ↔ BLOCKCHAIN
+
+| Thành phần            | Giao tiếp |
+| --------------------- | --------- |
+| Frontend ↔ Backend    | REST API  |
+| Backend ↔ Blockchain  | ethers.js |
+| Frontend ↔ Blockchain | MetaMask  |
+
+---
+
+## 🟢 BƯỚC 10: TEST QUY TRÌNH ĐẦY ĐỦ (MINH HỌA)
+
+1. Ứng viên login MetaMask
+2. Upload CV → backend → hash → blockchain
+3. Ứng tuyển job
+4. Employer gửi yêu cầu verify
+5. Verifier ký giao dịch verify
+6. Smart contract cập nhật `verified = true`
+7. Employer thấy hồ sơ đã xác minh ✅
+
+---
+
+## 🟢 BƯỚC 11: GITHUB – MERGE & CONFLICT
+
+### Merge branch
+
+```bash
+git checkout main
+git merge backend
+git merge frontend
+git merge blockchain
+```
+
+### Nếu conflict:
+
+* Mở file conflict
+* Giữ đúng phần mình
+* `git add`
+* `git commit`
+
+---
+
+# V. CÁCH PHÂN ROLE KHI ĐĂNG KÝ
+
+Role **LƯU TRÊN BLOCKCHAIN**
+
+```solidity
+roles[msg.sender] = "Candidate";
+```
+
+Frontend:
+
+```js
+if(role === "Employer") renderEmployerUI();
+```
+
+---
+
+# VI. KẾT LUẬN (RẤT QUAN TRỌNG)
+
+✔ Đề tài **KHÔNG sai blockchain**
+✔ Có **ứng dụng thực tế rõ ràng**
+✔ Phù hợp **báo cáo + demo + chấm điểm cao**
+✔ Phân công rõ → dễ làm nhóm
+
+---
+
+👉 **BƯỚC TIẾP THEO (mình đề xuất)**
+Bạn trả lời mình:
+1️⃣ Muốn **đi sâu Bước 3 – viết smart contract chi tiết luôn không?**
+2️⃣ Hay muốn mình **vẽ sơ đồ ER + Sequence Diagram cho báo cáo trước?**
+
+Mình sẽ **đi từng bước, đúng như yêu cầu “tuần tự – không nhảy cóc”**.

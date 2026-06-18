@@ -1,0 +1,15 @@
+Hãy giúp tôi sửa lại web3 blockchain Tên project: tuyendung_xacminh
+Nguồn code: "https://github.com/vinh221576/blockchain-recruitment-system.git"
+Yêu cầu:
+- Lấy project từ repo trên.
+- Đổi tên thư mục gốc thành tuyendung_xacminh.
+- Đổi tên thư mục app/ thành frontend/.
+- Di chuyển toàn bộ thư mục và file liên quan đến UI (components/, hooks/, lib/, styles/, public/, next.config.mjs, tsconfig.json, .env.local, v.v.) vào trong frontend/.
+- Chỉnh lại tất cả import path và cấu hình để không bị lỗi đường dẫn sau khi đổi tên và di chuyển.
+- Giữ nguyên các phần blockchain và backend như hiện tại.
+- Đổi cấu hình Hardhat từ localhost sang Sepolia testnet: 
++ Thêm network sepolia trong hardhat.config.js với RPC URL và private key lấy từ .env. 
++ Tạo file .env chứa SEPOLIA_RPC_URL và PRIVATE_KEY. 
++ Deploy contract lên Sepolia thay vì localhost, lưu địa chỉ contract vào deployments/sepolia.json.
+- Cập nhật frontend và backend để sử dụng Sepolia RPC và contract address mới, thay vì localhost.
+- Tạo file hướng dẫn chi tiết cách cài đặt các môi trường và các những thứ khác mà bạn không thể tự làm đợc thì hãy hướng dẫn thật là chi tiết để tôi có thể làm theo.

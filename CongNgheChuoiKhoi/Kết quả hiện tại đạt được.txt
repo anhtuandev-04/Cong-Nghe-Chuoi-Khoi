@@ -1,0 +1,116 @@
+bây giờ tôi thử chạy server và frontend, sau đó:
+Khi lên trình duyệt tại giao diện kết nối ví:
+1. Chọn kết nối đến tài khoản ví theo từng vai trò và hiển thị gia diện theo vai trò. (Đã làm được)
+2. Tại vai trò Tổ chức phát hành, tôi thử Ghi nhận Chứng chỉ, nhập địa chỉ ví (Account) và nhập Tên Chứng chỉ rồi sau đó click Ghi nhận Chứng chỉ, sau đó nó thông báo "THÀNH CÔNG! Đã ghi nhận chứng chỉ "Chứng chỉ bơi lội" (ID: 1) cho ứng viên.". (Đã làm được)
+3. Sau đó tôi kết nối (login) đến ví của ứng viên đó và tôi đã thấy Hồ sơ Chứng chỉ BlockChain đã nhập trước đó ở vai trò Tổ chức phát hành. (Đã làm được)
+4. Sau đó tôi kết nối ví đến vai trò Nhà Tuyển Dụng, rồi tôi nhập ID Chứng chỉ đó để Xác minh xem có không, và sau đó nó đã thông báo "XÁC MINH THÀNH CÔNG! Chứng chỉ này là hợp lệ." kèm theo bên dưới là Chi tiết Chứng chỉ. (Đã làm được)
+5. Kế tiếp thì tôi kết nối ví để vào vai trò Admin (mà thật sự là vào giao diện quản trị cũng bắt buộc sử dụng ví để kết nối hả ta?Được hả, ý là theo thực tế á?). Tôi thử thay đổi thành từng vai trò của 1 Địa chỉ Ví, sau đó tôi thử kết nối lại ví theo từng vai trò đã thay đổi thì quả thật nó đã có thể truy cập theo từng giao diện thuộc vai trò của giao diện đó. (Đã làm được)
+6. Và hiện tại tôi đã chạy terminal (NODE) lệnh "\TuyenDungvaXacMinh\hardhat> npx hardhat node" và terminal (DEPLOY) "npx hardhat run scripts/deploy.js --network localhost" đã chạy ra kết quả:
+NODE:
+\TuyenDungvaXacMinh\hardhat> npx hardhat node
+WARNING: You are currently using Node.js v22.14.0, which is not supported by Hardhat. This can lead to unexpected behavior. See https://hardhat.org/nodejs-versions
+
+
+Started HTTP and WebSocket JSON-RPC server at http://127.0.0.1:8545/
+
+Accounts
+========
+
+WARNING: These accounts, and their private keys, are publicly known.
+Any funds sent to them on Mainnet or any other live network WILL BE LOST.
+
+Account #0: 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 (10000 ETH)
+Private Key: 0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80
+
+Account #1: 0x70997970C51812dc3A010C7d01b50e0d17dc79C8 (10000 ETH)
+Private Key: 0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d
+
+Account #2: 0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC (10000 ETH)
+Private Key: 0x5de4111afa1a4b94908f83103eb1f1706367c2e68ca870fc3fb9a804cdab365a
+
+Account #3: 0x90F79bf6EB2c4f870365E785982E1f101E93b906 (10000 ETH)
+Private Key: 0x7c852118294e51e653712a81e05800f419141751be58f605c371e15141b007a6
+
+Account #4: 0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65 (10000 ETH)
+Private Key: 0x47e179ec197488593b187f80a00eb0da91f1b9d0b13f8733639f19c30a34926a
+
+Account #5: 0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc (10000 ETH)
+Private Key: 0x8b3a350cf5c34c9194ca85829a2df0ec3153be0318b5e2d3348e872092edffba
+
+Account #6: 0x976EA74026E726554dB657fA54763abd0C3a0aa9 (10000 ETH)
+Private Key: 0x92db14e403b83dfe3df233f83dfa3a0d7096f21ca9b0d6d6b8d88b2b4ec1564e
+
+Account #7: 0x14dC79964da2C08b23698B3D3cc7Ca32193d9955 (10000 ETH)
+Private Key: 0x4bbbf85ce3377467afe5d46f804f221813b2bb87f24d81f60f1fcdbf7cbf4356
+
+Account #8: 0x23618e81E3f5cdF7f54C3d65f7FBc0aBf5B21E8f (10000 ETH)
+Private Key: 0xdbda1821b80551c9d65939329250298aa3472ba22feea921c0cf5d620ea67b97
+
+Account #9: 0xa0Ee7A142d267C1f36714E4a8F75612F20a79720 (10000 ETH)
+Private Key: 0x2a871d0798f97d79848a013d4936a73bf4cc922c825d33c1cf7073dff6d409c6
+
+Account #10: 0xBcd4042DE499D14e55001CcbB24a551F3b954096 (10000 ETH)
+Private Key: 0xf214f2b2cd398c806f84e317254e0f0b801d0643303237d97a22a48e01628897
+
+Account #11: 0x71bE63f3384f5fb98995898A86B02Fb2426c5788 (10000 ETH)
+Private Key: 0x701b615bbdfb9de65240bc28bd21bbc0d996645a3dd57e7b12bc2bdf6f192c82
+
+Account #12: 0xFABB0ac9d68B0B445fB7357272Ff202C5651694a (10000 ETH)
+Private Key: 0xa267530f49f8280200edf313ee7af6b827f2a8bce2897751d06a843f644967b1
+
+Account #13: 0x1CBd3b2770909D4e10f157cABC84C7264073C9Ec (10000 ETH)
+Private Key: 0x47c99abed3324a2707c28affff1267e45918ec8c3f20b8aa892e8b065d2942dd
+
+Account #14: 0xdF3e18d64BC6A983f673Ab319CCaE4f1a57C7097 (10000 ETH)
+Private Key: 0xc526ee95bf44d8fc405a158bb884d9d1238d99f0612e9f33d006bb0789009aaa
+
+Account #15: 0xcd3B766CCDd6AE721141F452C550Ca635964ce71 (10000 ETH)
+Private Key: 0x8166f546bab6da521a8369cab06c5d2b9e46670292d85c875ee9ec20e84ffb61
+
+Account #16: 0x2546BcD3c84621e976D8185a91A922aE77ECEc30 (10000 ETH)
+Private Key: 0xea6c44ac03bff858b476bba40716402b03e41b8e97e276d1baec7c37d42484a0
+
+Account #17: 0xbDA5747bFD65F08deb54cb465eB87D40e51B197E (10000 ETH)
+Private Key: 0x689af8efa8c651a91ad287602527f3af2fe9f6501a7ac4b061667b5a93e037fd
+
+Account #18: 0xdD2FD4581271e230360230F9337D5c0430Bf44C0 (10000 ETH)
+Private Key: 0xde9be858da4a475276426320d5e9262ecfc3ba460bfac56360bfa6c4c28b4ee0
+
+Account #19: 0x8626f6940E2eb28930eFb4CeF49B2d1F2C9C1199 (10000 ETH)
+Private Key: 0xdf57089febbacf7ba0bc227dafbffa9fc08a93fdc68e1e42411a14efcf23656e
+
+WARNING: These accounts, and their private keys, are publicly known.
+Any funds sent to them on Mainnet or any other live network WILL BE LOST.
+
+eth_accounts
+eth_chainId (2)
+eth_getBalance
+eth_accounts
+eth_blockNumber
+eth_chainId (2)                                                                             
+eth_estimateGas
+eth_getBlockByNumber
+eth_feeHistory
+eth_maxPriorityFeePerGas - Method not supported
+eth_sendTransaction
+  Contract deployment: Certification
+  Contract address:    0x5fbdb2315678afecb367f032d93f642f64180aa3
+  Transaction:         0x19e6e5294000a682f664fbd7802034f277b962f05afde3d5118281514a3b23ed   
+  From:                0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266
+  Value:               0 ETH
+  Gas used:            407227 of 407227
+  Block #1:            0x1544a31f08895b83556ccc111ed4c98516784f866eabbab5aa4efde492650498   
+
+eth_chainId
+eth_getTransactionByHash
+eth_chainId
+eth_getTransactionReceipt
+DEPLOY:
+\TuyenDungvaXacMinh\hardhat> npx hardhat run scripts/deploy.js --network localhost
+WARNING: You are currently using Node.js v22.14.0, which is not supported by Hardhat. This can lead to unexpected behavior. See https://hardhat.org/nodejs-versions
+
+
+Triển khai hợp đồng với tài khoản: 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266
+Số dư tài khoản: 10000.0 ETH
+Hợp đồng Certification đã được triển khai tại địa chỉ: 0x5FbDB2315678afecb367f032d93F642f64180aa3
+=>Vậy, bây giờ tôi cần phải làm gì tiếp theo nhỉ?

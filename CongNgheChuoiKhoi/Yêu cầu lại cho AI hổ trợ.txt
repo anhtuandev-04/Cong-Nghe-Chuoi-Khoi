@@ -1,0 +1,115 @@
+Tôi cần xây dựng một ứng dụng web với đề tài: "ỨNG DỤNG BLOCKCHAIN TRONG TUYỂN DỤNG VÀ XÁC MINH HỒ SƠ".
+Tên thư mục cha project: tuyendung_xacminh
+🎯 Mục tiêu:
+- Tạo ra một nền tảng tuyển dụng nơi ứng viên có thể nộp hồ sơ (CV, chứng chỉ, bằng cấp).
+- Hồ sơ được lưu trữ và xác minh trên blockchain để đảm bảo minh bạch, bất biến và chống gian lận.
+- Nhà tuyển dụng có thể đăng tin tuyển dụng, tìm kiếm ứng viên, và xác minh hồ sơ thông qua smart contract.
+- Tổ chức cấp bằng/chứng chỉ có thể tham gia xác minh hồ sơ ứng viên.
+
+👥 Các vai trò trong hệ thống:
+1. **Ứng viên (Candidate)**  
+   - Đăng nhập bằng MetaMask.  
+   - Upload CV, chứng chỉ, bằng cấp → hệ thống lưu hash trên blockchain.  
+   - Ứng tuyển vào job → smart contract ghi nhận transaction.  
+   - Xem trạng thái hồ sơ (đã xác minh / chưa xác minh).  
+
+   **Giao diện ứng viên**:  
+   - Trang quản lý hồ sơ (upload, xem trạng thái).  
+   - Trang danh sách job → nút “Ứng tuyển”.  
+   - Trang trạng thái hồ sơ (đã xác minh / chưa xác minh).  
+
+2. **Nhà tuyển dụng (Employer)**  
+   - Đăng nhập bằng MetaMask.  
+   - Đăng tin tuyển dụng.  
+   - Xem danh sách ứng viên đã ứng tuyển.  
+   - Gửi yêu cầu xác minh hồ sơ tới tổ chức cấp bằng/chứng chỉ.  
+   - Nhận kết quả xác minh từ blockchain.  
+
+   **Giao diện nhà tuyển dụng**:  
+   - Trang đăng tin tuyển dụng.  
+   - Trang danh sách ứng viên đã ứng tuyển.  
+   - Trang chi tiết hồ sơ ứng viên (trạng thái xác minh).  
+
+3. **Tổ chức cấp bằng/Chứng chỉ (Verifier)**  
+   - Đăng nhập bằng MetaMask.  
+   - Nhận yêu cầu xác minh từ smart contract.  
+   - Kiểm tra hồ sơ ứng viên (bằng cấp, chứng chỉ).  
+   - Ký xác nhận bằng giao dịch blockchain.  
+   - Smart contract cập nhật trạng thái hồ sơ là "Đã xác minh".  
+
+   **Giao diện tổ chức xác minh**:  
+   - Trang Dashboard: danh sách yêu cầu xác minh.  
+   - Trang chi tiết hồ sơ ứng viên.  
+   - Nút xác minh → ký giao dịch blockchain.  
+   - Lịch sử xác minh.  
+
+🔄 Quy trình tổng thể:
+- Người dùng đăng ký → chọn vai trò (Candidate/Employer/Verifier).  
+- Upload hồ sơ → hash lưu trên blockchain.  
+- Ứng viên ứng tuyển job → transaction ghi nhận.  
+- Nhà tuyển dụng gửi yêu cầu xác minh.  
+- Tổ chức xác minh ký xác nhận → smart contract cập nhật trạng thái.  
+- Nhà tuyển dụng thấy hồ sơ đã xác minh → quyết định tuyển dụng.  
+
+💻 Phạm vi công nghệ:
+- **Frontend**: React/JavaScript (giao diện web).  
+- **Backend**: Node.js (API, xử lý logic).  
+- **Blockchain Layer**: Smart Contract viết bằng Solidity, triển khai trên Ethereum hoặc Polygon.  
+- **Ví MetaMask**: Dùng để đăng nhập và ký giao dịch.  
+- **IDE**: Visual Studio để phát triển và quản lý dự án.  
+- **Mạng riêng cho sinh viên**: Tạo một mạng mới trong MetaMask có tên "TuyenDung" để dùng tiền ảo test (không cần ETH thật).  
+- **Postman**: Dùng để test API backend (Node.js) trong quá trình phát triển.  
+- **GitHub Repository**: https://github.com/vinh221576/tuyendung_xacminh.git  
+
+👨‍👩‍👦 Phân công nhóm:
+- **Vĩnh (Backend Developer)**: Xây dựng API bằng Node.js, kết nối với blockchain, xử lý logic xác minh hồ sơ.  
+- **Ngạn (Frontend Developer)**: Xây dựng giao diện bằng React, tích hợp MetaMask login, hiển thị giao diện theo vai trò (Candidate/Employer/Verifier).  
+- **Tuấn (Blockchain/Smart Contract Developer)**: Viết smart contract bằng Solidity, triển khai trên mạng "TuyenDung", xử lý lưu trữ hash hồ sơ và trạng thái xác minh.  
+
+📌 Yêu cầu hỗ trợ:
+1. Hướng dẫn từ đầu tới cuối cho cả nhóm:  
+   - Cài đặt môi trường (Node.js, React, Visual Studio, MetaMask, Postman).  
+   - Tạo mạng riêng "TuyenDung" trên MetaMask để có tiền ảo test.  
+   - Cấu hình dự án trong Visual Studio.  
+   - Viết và triển khai smart contract bằng Hardhat/Truffle.  
+   - Kết nối frontend ↔ backend ↔ blockchain.  
+   - Test toàn bộ quy trình với tài khoản ảo.  
+   - Test API bằng Postman (ví dụ: upload hồ sơ, gửi yêu cầu xác minh).  
+   - Push toàn bộ code lên GitHub (hướng dẫn cách tạo repo, commit, push).  
+
+2. Đề xuất kiến trúc hệ thống (Frontend ↔ Backend ↔ Blockchain).  
+
+3. Giải thích cách phân loại role (Candidate/Employer/Verifier) khi đăng ký và cách hiển thị giao diện theo vai trò.  
+
+4. Giải thích cách kết nối giữa các thành phần.  
+
+5. Hướng dẫn chi tiết cho từng người trong nhóm:  
+   - **Vĩnh (Backend)**: phần nào làm trước, cách triển khai API, cách kết nối blockchain, cách test API bằng Postman.  
+   - **Ngạn (Frontend)**: phần nào làm trước, cách thiết kế giao diện, cách tích hợp MetaMask.  
+   - **Tuấn (Blockchain)**: phần nào làm trước, cách viết smart contract, cách deploy lên mạng "TuyenDung".  
+
+6. Đưa ra ví dụ minh họa quy trình đầy đủ:  
+   Ứng viên upload hồ sơ → hệ thống lưu hash trên blockchain → ứng tuyển job → nhà tuyển dụng gửi yêu cầu xác minh → tổ chức xác minh ký xác nhận → smart contract cập nhật trạng thái → nhà tuyển dụng thấy hồ sơ đã xác minh.  
+
+7. Hướng dẫn cài đặt dependencies và cách test smart contract (Hardhat/Truffle).  
+
+8. **Yêu cầu hướng dẫn xây dựng ứng dụng theo cách tuần tự (step-by-step)**:  
+   - Bước 1: Chuẩn bị môi trường.  
+   - Bước 2: Tạo mạng "TuyenDung" trên MetaMask.  
+   - Bước 3: Viết smart contract cơ bản.  
+   - Bước 4: Deploy smart contract lên mạng "TuyenDung".  
+   - Bước 5: Xây dựng backend API (Node.js).  
+   - Bước 6: Test API bằng Postman.  
+   - Bước 7: Xây dựng frontend (React).  
+   - Bước 8: Tích hợp MetaMask login.  
+   - Bước 9: Kết nối frontend ↔ backend ↔ blockchain.  
+   - Bước 10: Test quy trình ứng tuyển và xác minh hồ sơ.  
+   - Bước 11: Push toàn bộ code lên GitHub.  
+
+9. **Yêu cầu đặc biệt về GitHub và branch**:  
+   - Mỗi người trong nhóm tạo branch riêng theo vai trò (ví dụ: `backend`, `frontend`, `blockchain`).  
+   - ChatGPT/Gemini mỗi lần hướng dẫn tuần tự đến một bước thì cũng phải hướng dẫn cách:  
+     - Tạo branch tương ứng với từng chức năng.  
+     - Commit và push code lên branch đó.  
+     - Cách merge branch vào main.  
+     - Cách resolve nếu có lỗi xung đột (merge conflict) trong tiến trình làm việc.  

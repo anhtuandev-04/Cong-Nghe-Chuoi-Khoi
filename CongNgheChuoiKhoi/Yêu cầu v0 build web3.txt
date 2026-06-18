@@ -1,0 +1,159 @@
+**Tên project:** `tuyendung_xacminh`  
+
+**Mục tiêu:** Xây dựng Hệ thống Tuyển dụng và Xác minh Hồ sơ Minh bạch bằng Blockchain, sử dụng Next.js + TypeScript cho frontend, Testnet cho blockchain, và Node.js cho backend.  
+
+---
+
+### 🔧 Yêu cầu tổng quát
+- Chia thành 3 module chính: `blockchain`, `backend`, `frontend`.  
+- Mỗi module có `package.json` riêng cho dependencies.
+- Cài đặt   
+- Sử dụng **JavaScript** cho backend và blockchain, **TypeScript + Next.js** cho frontend.  
+- Cấu trúc thư mục chi tiết rõ ràng, code phân chia theo chức năng.  
+- Giao diện React/Next.js phân chia rõ ràng theo `components`, `pages`, `services`, `hooks`, `context`, `styles`.  
+- Triển khai đầy đủ các chức năng mô tả trong workflow.  
+
+---
+
+### 🔗 Blockchain (Smart Contract Layer)
+- **package.json**:  
+ <code block omitted for brevity>
+
+- **Cấu trúc thư mục:**
+<code block omitted for brevity>
+
+
+- **Chức năng:** Quản lý vai trò (Candidate, Employer, Issuer), lưu job postings, CV hash, chuyển file .pdf vào IPFS --> nhập CID, workflow xác minh.
+
+---
+
+### ⚙️ Backend (API Layer)
+- **package.json**:  
+<code block omitted for brevity>
+
+- **Cấu trúc thư mục:**
+<code block omitted for brevity>
+
+- **Chức năng:** API upload CV lên IPFS --> nhận CID, hash, lưu blockchain, quản lý workflow (ứng tuyển, xác minh, duyệt).  
+
+---
+
+### 🎨 Frontend (UI Layer)
+- **package.json**:
+<code block omitted for brevity>
+
+- **Cấu trúc thư mục:**
+<code block omitted for brevity>
+
+  => Đưa toàn bộ code liên quan đến UI vào `frontend`.
+
+- **Chức năng:**  
+  - Candidate: upload CV, theo dõi trạng thái.  
+  - Employer: đăng job, xem hồ sơ, Frontend đọc lại CID từ blockchain để xem CV mở file từ IPFS gateway, gửi yêu cầu xác minh, duyệt ứng viên.  
+  - Issuer: xem hồ sơ, xem CV mở file từ IPFS gateway cần xác minh, ký giao dịch.  
+  - Tích hợp MetaMask để login và phân quyền dashboard.  
+
+---
+### Một số yêu cầu về load và tìm kiếm:
+1. Viết một hàm `loadContracts()` trong backend và frontend:
+   - Tự động đọc file `blockchain/deployments/localhost.json`.
+   - Tự động lấy tất cả địa chỉ contract (RecruitmentSystem, RoleManager, JobPosting, CVManager, VerificationManager).
+   - Tự động khởi tạo các instance contract bằng ethers.js.
+   - Trả về object chứa các contract đã kết nối.
+
+2. Viết một hàm `updateEnvAddresses()`:
+   - Sau mỗi lần chạy `npx hardhat node` và `npx hardhat run scripts/deploy.js --network localhost`,
+   - Tự động lấy địa chỉ contract từ `deployments/localhost.json`.
+   - Tự động ghi đè vào file `.env` của backend và `.env.local` của frontend.
+
+3. Trong frontend (Next.js, thư mục `frontend/app/jobs/`):
+   - Thêm một hàm `searchJobs(query, filters)`:
+     - Cho phép ứng viên và các vai trò khác tìm kiếm job theo từ khóa (title, description).
+     - Cho phép lọc theo category, location, employer.
+   - Hiển thị kết quả trong page `jobs/page.tsx` với danh sách job phù hợp.
+
+Yêu cầu:
+- Đảm bảo hàm `loadContracts()` và `updateEnvAddresses()` có thể tái sử dụng cho cả backend và frontend.
+
+---
+### ✅ Output mong muốn từ V0.dev
+- Tạo project tên thư mục gốc là `tuyendung_xacminh` với 3 folder: `blockchain`, `backend`, `frontend`.   
+- Phân loại lại các thư mục/file tương ứng với UI vào `frontend/` để quản lý các file và thuwe mục liên quan đến UI.  
+- Mỗi folder có `package.json` riêng.  
+- Dùng **JavaScript** cho backend/blockchain, **TypeScript + Next.js** cho frontend.  
+- Cấu trúc thư mục chi tiết như trên.  
+- Giao diện React phân chia rõ ràng theo `components`, `pages`, `services`, `hooks`, `context`, `styles` vào `frontend/`.  
+- Deploy smart contract lên **Sepolia testnet** và kết nối frontend/backend với contract đó.  
+
+### Cấu trúc project mẫu, bạn tham khảo, nếu muốn có thể cải thiện hơn:
+tuyendung_xacminh/
+├── frontend/ (Toàn bộ giao diện Next.js)
+│   ├── app/ (App Router & Routes)
+│   │   ├── candidate/ (Chứa file page.txt)
+│   │   ├── employer/ (Chứa file page.txt)
+│   │   ├── issuer/ (Chứa file page.txt)
+│   │   ├── jobs/ 
+│   │   │   ├── loading.tsx
+│   │   │   └── page.tsx
+│   │   ├── .env.local
+│   │   ├── layout.tsx 
+│   │   ├── page.tsx 
+│   │   ├── globals.css
+│   │   └── global.d.ts
+│   ├── components/ (UI Reusable Components)
+│   │   ├── theme-provider.tsx
+│   │   ├── layout/ (header.tsx)
+│   │   ├── ui/ (Button, Input, Card, Table, Toast, ...)
+│   │   └── web3/ (connect-wallet.tsx, contract-config.ts, role-registration.tsx)
+│   ├── hooks/ (Custom React Hooks)
+│   │   ├── use-mobile.ts
+│   │   └── use-toast.ts
+│   ├── lib/ (Utilities & Web3 Logic)
+│   │   ├── web3/ (config.ts, context.tsx, hooks.ts)
+│   │   └── utils.ts
+│   |
+├── backend/ (Node.js/Express API Server)
+│   ├── src/
+│   │   ├── config/
+│   │   │   └── blockchain.js (Kết nối với Smart Contracts)
+│   │   ├── routes/ (Định tuyến API)
+│   │   │   ├── applicationRoutes.js
+│   │   │   ├── cvRoutes.js
+│   │   │   ├── jobRoutes.js
+│   │   │   ├── roleRoutes.js
+│   │   │   └── verificationRoutes.js
+│   │   ├── utils/
+│   │   │   ├── hash.js
+│   │   │   └── response.js
+│   │   └── app.js (File chạy chính của backend)
+│   ├── .env 
+│   ├── package.json
+│   └── README.md
+│
+├── blockchain/ (Smart Contracts & Hardhat Environment)
+│   ├── contracts/ (Mã nguồn Solidity)
+│   │   ├── CVManager.sol (Quản lý CV)
+│   │   ├── JobPosting.sol (Quản lý đăng tuyển)
+│   │   ├── RecruitmentSystem.sol (Logic tổng)
+│   │   ├── RoleManager.sol (Phân quyền người dùng)
+│   │   └── VerificationManager.sol (Xác minh bằng cấp)
+│   ├── artifacts/ (File build của Contract - ABI)
+│   ├── deployments/ (locallhost.json)
+│   ├── scripts/ (Script Deploy & Seed dữ liệu)
+│   │   ├── deploy.js
+│   │   └── seed.js
+│   ├── test/ (Unit Test cho Contract)
+│   │   └── RecruitmentSystem.test.js
+│   ├── hardhat.config.js (Cấu hình mạng Sepolia/Local)
+│   ├── .env 
+│   └── package.json
+│
+│   ├── .env.local/ 
+│   ├── public/ (Hình ảnh, Assets tĩnh)
+│   ├── styles/ (CSS toàn cục)
+│   ├── components.json (Cấu hình shadcn/ui)
+│   ├── next.config.mjs
+│   ├── package.json
+│   ├── tsconfig.json
+│   ├── pnpm-lock.yaml
+│   └── postcss.config.mjs

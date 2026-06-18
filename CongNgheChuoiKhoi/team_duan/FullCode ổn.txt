@@ -1,0 +1,1190 @@
+---frontend-tuyendung:
+// C:\Users\HP\Desktop\CongNgheChuoiKhoi\team_duan\tuyendung_xacminh\frontend-tuyendung\src\App.tsx
+import { useState, useEffect } from "react";
+import { BrowserRouter as Router, Routes, Route, Link, useNavigate } from "react-router-dom";
+import { QRCodeSVG } from "qrcode.react";
+import axios from "axios";
+import { Wallet, Shield, Briefcase, QrCode, Home as HomeIcon, CheckCircle, XCircle, LogOut, RefreshCw, List, Eye } from "lucide-react";
+import { ketNoiVi, yeuCauDoiVi, dangKyVaiTro, capChungChi, dangTuyenDung, nopHoSo, xacMinhChungChi, quyetDinhTuyenDung } from "./services/blockchain";
+
+const API_URL = import.meta.env.VITE_API_URL;
+
+// --- NAVBAR ---
+const Navbar = ({ vi, vaiTro, handleDangXuat, handleDoiVi }: any) => {
+  return (
+    <nav style={{ background: "#001529", padding: "15px 20px", color: "white", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: "10px", fontSize: "18px", fontWeight: "bold" }}>
+        <Shield color="#1890ff" /> Blockchain Tuyển Dụng
+      </div>
+      {vi && (
+        <div style={{ display: "flex", gap: "20px" }}>
+          <Link to="/" style={{ color: "white", textDecoration: "none" }}>Trang Chủ</Link>
+          {vaiTro === "1" && <Link to="/nha-phat-hanh" style={{ color: "white", textDecoration: "none" }}>Cấp Chứng Chỉ</Link>}
+          {vaiTro === "2" && <Link to="/ung-vien" style={{ color: "white", textDecoration: "none" }}>Hồ Sơ Của Tôi</Link>}
+          {vaiTro === "3" && <Link to="/nha-tuyen-dung" style={{ color: "white", textDecoration: "none" }}>Tuyển Dụng</Link>}
+        </div>
+      )}
+      <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
+        {vi ? (
+          <>
+            <div style={{ fontSize: "12px", background: "#333", padding: "5px 10px", borderRadius: "4px" }}>
+              {vi.slice(0, 6)}...{vi.slice(-4)} ({vaiTro === "0" ? "Chưa ĐK" : vaiTro === "1" ? "NPH" : vaiTro === "2" ? "UV" : "NTD"})
+            </div>
+            <button onClick={handleDoiVi} title="Đổi ví" style={{ background: "#faad14", border: "none", borderRadius: "4px", padding: "5px", cursor: "pointer", color: "white" }}><RefreshCw size={16} /></button>
+            <button onClick={handleDangXuat} title="Thoát" style={{ background: "#ff4d4f", border: "none", borderRadius: "4px", padding: "5px", cursor: "pointer", color: "white" }}><LogOut size={16} /></button>
+          </>
+        ) : <span>Chưa kết nối</span>}
+      </div>
+    </nav>
+  );
+};
+
+const Home = ({ vi, vaiTro, handleKetNoi, handleReload }: any) => {
+  const [loading, setLoading] = useState(false);
+  const dangKyXong = async () => { setLoading(false); await handleReload(); };
+  return (
+    <div style={{ padding: "40px", textAlign: "center" }}>
+      <h1>Hệ thống Tuyển dụng Blockchain Minh bạch</h1>
+      {!vi ? (
+        <button onClick={handleKetNoi} style={{ marginTop: "20px", padding: "12px 24px", background: "#1890ff", color: "white", border: "none", borderRadius: "5px", cursor: "pointer", fontSize: "16px" }}><Wallet size={20} style={{marginRight: "8px"}}/> Kết nối MetaMask</button>
+      ) : (
+        <div style={{ marginTop: "30px" }}>
+          <h3>Vai trò: <span style={{ color: "#1890ff", fontWeight: "bold" }}>{vaiTro === "0" ? "Chưa đăng ký" : vaiTro === "1" ? "Nhà Phát Hành" : vaiTro === "2" ? "Ứng Viên" : "Nhà Tuyển Dụng"}</span></h3>
+          {vaiTro === "0" && (
+            <div style={{ display: "flex", gap: "15px", justifyContent: "center", marginTop: "20px" }}>
+              <button disabled={loading} onClick={async () => { setLoading(true); await dangKyVaiTro("NhaPhatHanh"); dangKyXong(); }} style={{ padding: "15px", cursor: "pointer" }}>Đăng ký Nhà Phát Hành</button>
+              <button disabled={loading} onClick={async () => { setLoading(true); await dangKyVaiTro("UngVien"); dangKyXong(); }} style={{ padding: "15px", cursor: "pointer" }}>Đăng ký Ứng Viên</button>
+              <button disabled={loading} onClick={async () => { setLoading(true); await dangKyVaiTro("NhaTuyenDung"); dangKyXong(); }} style={{ padding: "15px", cursor: "pointer" }}>Đăng ký Nhà Tuyển Dụng</button>
+            </div>
+          )}
+          {loading && <p style={{color: "blue"}}>⏳ Đang xử lý...</p>}
+        </div>
+      )}
+    </div>
+  );
+};
+
+// --- TRANG NHÀ PHÁT HÀNH ---
+const IssuerPage = ({ vi }: any) => {
+  const [form, setForm] = useState({ ungVien: "", maCC: "", tenCC: "" });
+  const [loading, setLoading] = useState(false);
+  const [history, setHistory] = useState<any[]>([]);
+
+  useEffect(() => {
+    if(vi) axios.get(`${API_URL}/api/nph/chung-chi-da-cap/${vi}`).then(res => setHistory(res.data.data));
+  }, [vi, loading]);
+
+  const xuLyCapBang = async () => {
+    if(!form.ungVien || !form.maCC || !form.tenCC) return alert("Thiếu thông tin!");
+    setLoading(true);
+    try {
+      const dlGoc = `${form.ungVien}|${form.maCC}|${form.tenCC}`;
+      const res = await axios.post(`${API_URL}/api/tien-ich/tao-hash`, { duLieu: dlGoc });
+      await capChungChi(form.ungVien, form.maCC, form.tenCC, res.data.hash);
+      alert("✅ Cấp chứng chỉ thành công!");
+      setForm({ ungVien: "", maCC: "", tenCC: "" });
+    } catch (e) { alert("❌ Lỗi cấp chứng chỉ!"); }
+    setLoading(false);
+  };
+
+  return (
+    <div style={{ padding: "20px", display: "flex", gap: "20px" }}>
+      <div style={{ flex: 1, padding: "20px", background: "white", borderRadius: "8px", boxShadow: "0 2px 8px rgba(0,0,0,0.1)" }}>
+        <h3><Shield /> Cấp Chứng Chỉ Mới</h3>
+        <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+          <input value={form.ungVien} placeholder="Ví Ứng viên (0x...)" onChange={e => setForm({...form, ungVien: e.target.value})} style={{ padding: "10px" }} />
+          <input value={form.maCC} placeholder="Mã loại chứng chỉ (VD: TOEIC, B1)" onChange={e => setForm({...form, maCC: e.target.value})} style={{ padding: "10px" }} />
+          <input value={form.tenCC} placeholder="Tên chứng chỉ" onChange={e => setForm({...form, tenCC: e.target.value})} style={{ padding: "10px" }} />
+          <button disabled={loading} onClick={xuLyCapBang} style={{ padding: "10px", background: "#52c41a", color: "white", border: "none", cursor: "pointer" }}>{loading ? "Đang xử lý..." : "Cấp Ngay"}</button>
+        </div>
+      </div>
+      
+      <div style={{ flex: 1, padding: "20px", background: "white", borderRadius: "8px", boxShadow: "0 2px 8px rgba(0,0,0,0.1)" }}>
+        <h3><List /> Lịch sử đã cấp</h3>
+        {history.length === 0 ? <p>Chưa cấp chứng chỉ nào.</p> : (
+          <ul style={{paddingLeft: "20px"}}>
+            {history.map((cc, idx) => (
+              <li key={idx} style={{marginBottom: "5px"}}>
+                <b>{cc.tenChungChi}</b> ({cc.maChungChi}) <br/>
+                <span style={{fontSize: "12px", color: "gray"}}>Cấp: {cc.ngayCap}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// --- TRANG ỨNG VIÊN ---
+const CandidatePage = ({ vi }: any) => {
+  const [dsCongViec, setDsCongViec] = useState<any[]>([]);
+  const [dsChungChi, setDsChungChi] = useState<any[]>([]);
+  const [myApplications, setMyApplications] = useState<any[]>([]); 
+  const [selectedCC, setSelectedCC] = useState<any>(null); 
+  const [loading, setLoading] = useState(false);
+  
+  const loadData = async () => {
+    const resJobs = await axios.get(`${API_URL}/api/cong-viec`);
+    setDsCongViec(resJobs.data.data);
+    if(vi) {
+      const resCC = await axios.get(`${API_URL}/api/chung-chi/${vi}`);
+      setDsChungChi(resCC.data.data);
+      const apps = [];
+      for(let job of resJobs.data.data) {
+         const resHS = await axios.get(`${API_URL}/api/ho-so/${job.id}`);
+         const myApp = resHS.data.data.find((hs: any) => hs.ungVien.toLowerCase() === vi.toLowerCase());
+         if(myApp) apps.push({ jobId: job.id, status: myApp.trangThaiCode, statusText: myApp.trangThai });
+      }
+      setMyApplications(apps);
+    }
+  };
+
+  useEffect(() => { loadData(); }, [vi]);
+
+  const getAppStatus = (jobId: string) => myApplications.find(a => a.jobId === jobId);
+
+  return (
+    <div style={{ padding: "20px", display: "flex", gap: "20px" }}>
+      <div style={{ flex: 1, padding: "20px", background: "white", borderRadius: "8px" }}>
+        <h3><QrCode /> Kho Chứng Chỉ Của Tôi</h3>
+        {dsChungChi.map((cc, idx) => (
+            <div key={idx} 
+                 style={{ border: selectedCC?.hashDuLieu === cc.hashDuLieu ? "2px solid #1890ff" : "1px solid #ddd", padding: "10px", marginBottom: "10px", borderRadius: "8px", cursor: "pointer", background: selectedCC?.hashDuLieu === cc.hashDuLieu ? "#e6f7ff" : "white" }}
+                 onClick={() => setSelectedCC(cc)}>
+              <h4>{cc.tenChungChi}</h4>
+              <p style={{fontSize: "12px"}}>Mã: {cc.maChungChi}</p>
+              {selectedCC?.hashDuLieu === cc.hashDuLieu && <span style={{color: "#1890ff", fontWeight: "bold"}}>✅ Đã chọn</span>}
+            </div>
+        ))}
+      </div>
+
+      <div style={{ flex: 2 }}>
+        <h3><Briefcase /> Việc Làm Đang Tuyển</h3>
+        {dsCongViec.map((cv) => {
+          const status = getAppStatus(cv.id);
+          return (
+            <div key={cv.id} style={{ padding: "20px", marginBottom: "15px", borderRadius: "8px", background: "white", boxShadow: "0 2px 5px rgba(0,0,0,0.05)" }}>
+              <h3>#{cv.id} {cv.tenCongViec}</h3>
+              <p>{cv.moTa}</p>
+              <p style={{color: "red", fontWeight: "bold"}}>Yêu cầu Mã CC: {cv.maChungChiYeuCau}</p>
+              {status ? (
+                <div style={{marginTop: "10px", padding: "10px", background: "#f0f2f5", borderRadius: "5px"}}>
+                   <strong>Trạng thái: </strong> 
+                   <span style={{ color: status.status === 1 ? "green" : status.status === 2 ? "red" : "orange", fontWeight: "bold" }}>{status.statusText.toUpperCase()}</span>
+                </div>
+              ) : (
+                <button disabled={loading} onClick={async () => {
+                   if(!selectedCC) return alert("⚠️ Vui lòng CHỌN chứng chỉ bên trái!");
+                   if(selectedCC.maChungChi !== cv.maChungChiYeuCau) {
+                      if(!confirm(`⚠️ Mã chứng chỉ KHÁC yêu cầu. Vẫn nộp?`)) return;
+                   }
+                   setLoading(true);
+                   const kq = await nopHoSo(Number(cv.id), selectedCC.maChungChi, selectedCC.hashDuLieu); 
+                   setLoading(false);
+                   if(kq) { alert("✅ Đã nộp!"); loadData(); } else alert("❌ Lỗi nộp hồ sơ!");
+                }} style={{ background: "#1890ff", color: "white", padding: "10px 20px", border: "none", borderRadius: "5px", cursor: "pointer" }}>{loading ? "Đang gửi..." : "Nộp Hồ Sơ"}</button>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+// --- TRANG NHÀ TUYỂN DỤNG (Đã Fix lỗi logic hiển thị nút) ---
+const RecruiterPage = ({ vi }: any) => {
+  const [dsCongViec, setDsCongViec] = useState<any[]>([]);
+  const [dsHoSo, setDsHoSo] = useState<any[]>([]);
+  const [jobIdDangXem, setJobIdDangXem] = useState<any>(null); 
+  const [formCV, setFormCV] = useState({ ten: "", moTa: "", yeuCau: "", maCC: "" });
+  const [loading, setLoading] = useState(false);
+
+  const loadJobs = () => axios.get(`${API_URL}/api/cong-viec`).then(res => setDsCongViec(res.data.data));
+  const xemHoSo = async (job: any) => {
+    setJobIdDangXem(job);
+    const res = await axios.get(`${API_URL}/api/ho-so/${job.id}`);
+    setDsHoSo(res.data.data);
+  };
+  useEffect(() => { loadJobs(); }, []);
+
+  // [LOGIC MỚI] Kiểm tra xem người đang xem có phải CHỦ sở hữu tin này không
+  // Lưu ý: So sánh địa chỉ ví (cần convert về chữ thường để tránh lỗi hoa/thường)
+  const isOwner = jobIdDangXem && vi && jobIdDangXem.nhaTuyenDung.toLowerCase() === vi.toLowerCase();
+
+  const xuLyXacMinh = async (hs: any) => {
+     if(!jobIdDangXem) return;
+     const requiredCode = jobIdDangXem.maChungChiYeuCau;
+     const userCode = hs.maChungChiNop;
+     
+     let ketQua = userCode === requiredCode;
+     let thongBao = ketQua 
+        ? "✅ Mã chứng chỉ KHỚP! Hợp lệ." 
+        : `❌ Mã chứng chỉ KHÔNG KHỚP! (Yêu cầu: ${requiredCode} - Nộp: ${userCode}).`;
+
+     if(!confirm(thongBao + "\n\nBạn có muốn ghi kết quả này lên Blockchain?")) return;
+
+     setLoading(true);
+     await xacMinhChungChi(Number(jobIdDangXem.id), hs.index, ketQua);
+     setLoading(false);
+     xemHoSo(jobIdDangXem);
+  };
+
+  return (
+    <div style={{ padding: "20px" }}>
+      <div style={{ marginBottom: "30px", padding: "20px", background: "#f0f2f5", borderRadius: "8px" }}>
+        <h3>✏️ Đăng Tin Tuyển Dụng</h3>
+        <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+          <input placeholder="Tên công việc" onChange={e => setFormCV({...formCV, ten: e.target.value})} style={{padding: "8px", flex: 1}} />
+          <input placeholder="Mô tả" onChange={e => setFormCV({...formCV, moTa: e.target.value})} style={{padding: "8px", flex: 2}} />
+          <input placeholder="MÃ CHỨNG CHỈ YÊU CẦU" onChange={e => setFormCV({...formCV, maCC: e.target.value})} style={{padding: "8px", flex: 1, border: "2px solid orange"}} />
+          <button onClick={async () => { 
+              if(!formCV.maCC) return alert("Nhập mã CC!");
+              setLoading(true);
+              await dangTuyenDung(formCV.ten, formCV.moTa, "Yêu cầu bằng cấp", formCV.maCC); 
+              setLoading(false);
+              loadJobs(); 
+          }} style={{padding: "8px 20px", background: "#1890ff", color: "white", border: "none", cursor: "pointer"}}>Đăng Tin</button>
+        </div>
+      </div>
+
+      <div style={{ display: "flex", gap: "30px" }}>
+        <div style={{ flex: 1 }}>
+          <h3>Tin Đã Đăng (Tất cả NTD)</h3>
+          {dsCongViec.map((cv) => {
+             // Đánh dấu tin của chính mình
+             const isMyJob = cv.nhaTuyenDung.toLowerCase() === vi.toLowerCase();
+             return (
+              <div key={cv.id} style={{ border: jobIdDangXem?.id === cv.id ? "2px solid #1890ff" : "1px solid #ddd", padding: "15px", margin: "10px 0", cursor: "pointer", borderRadius: "8px", background: jobIdDangXem?.id === cv.id ? "#e6f7ff" : "white" }}
+                  onClick={() => xemHoSo(cv)}>
+                <b>#{cv.id} {cv.tenCongViec}</b> {isMyJob && <span style={{fontSize:"10px", background:"green", color:"white", padding:"2px 5px", borderRadius:"4px"}}>Của tôi</span>} <br/>
+                <span style={{color: "red", fontSize: "12px"}}>Yêu cầu: {cv.maChungChiYeuCau}</span> <br/>
+                <span style={{fontSize: "10px", color: "gray"}}>Đăng bởi: {cv.nhaTuyenDung.slice(0,6)}...</span>
+              </div>
+             )
+          })}
+        </div>
+
+        <div style={{ flex: 2, borderLeft: "1px solid #ddd", paddingLeft: "30px" }}>
+           <h3>Ứng viên cho Job #{jobIdDangXem?.id}</h3>
+           {!jobIdDangXem && <p>👈 Chọn tin bên trái để xem.</p>}
+           
+           {/* [LOGIC MỚI] Nếu không phải chủ, hiện cảnh báo */}
+           {jobIdDangXem && !isOwner && (
+              <div style={{padding: "10px", background: "#fffbe6", border: "1px solid #ffe58f", marginBottom: "10px", borderRadius: "4px", color: "#d48806"}}>
+                <Eye size={16} style={{verticalAlign: "middle", marginRight: "5px"}}/>
+                Bạn đang xem tin của Nhà tuyển dụng khác. Bạn chỉ có quyền <b>XEM</b>, không có quyền Duyệt.
+              </div>
+           )}
+
+           {loading && <p>⏳ Đang xử lý blockchain...</p>}
+           
+           {dsHoSo.map((hs) => (
+             <div key={hs.index} style={{ background: "#fff", border: "1px solid #eee", padding: "15px", marginBottom: "15px", borderRadius: "8px" }}>
+               <div style={{display: "flex", justifyContent: "space-between"}}>
+                  <div>
+                    <p><b>Ứng viên:</b> {hs.ungVien}</p>
+                    <p><b>Mã CC nộp:</b> <span style={{fontWeight: "bold", color: "blue"}}>{hs.maChungChiNop}</span></p>
+                    <p><b>Trạng thái:</b> <span style={{ fontWeight: "bold", color: hs.trangThaiCode === 1 ? "green" : hs.trangThaiCode === 2 ? "red" : "orange" }}>{hs.trangThai}</span></p>
+                  </div>
+                  <QRCodeSVG value={JSON.stringify({ma: hs.maChungChiNop, hash: hs.hashChungChi})} size={60} />
+               </div>
+               
+               <hr style={{borderTop: "1px solid #eee"}}/>
+
+               {/* [LOGIC MỚI] Chỉ hiện nút bấm khi LÀ CHỦ (isOwner = true) */}
+               {isOwner && (
+                 <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
+                   {!hs.daXacMinh ? (
+                     <button onClick={() => xuLyXacMinh(hs)} style={{ background: "#faad14", color: "white", border: "none", padding: "8px 15px", cursor: "pointer", borderRadius: "4px" }}>
+                       🔍 So khớp & Xác minh
+                     </button>
+                   ) : (
+                      <span style={{ color: hs.ketQuaXacMinh ? "green" : "red", display: "flex", alignItems: "center", gap: "5px", fontWeight: "bold" }}>
+                        {hs.ketQuaXacMinh ? <CheckCircle size={18}/> : <XCircle size={18}/>} 
+                        {hs.ketQuaXacMinh ? "Hợp lệ" : "Không Hợp lệ"}
+                      </span>
+                   )}
+
+                   {hs.daXacMinh && hs.ketQuaXacMinh && hs.trangThaiCode === 0 && (
+                     <button onClick={async () => {
+                          setLoading(true);
+                          await quyetDinhTuyenDung(Number(jobIdDangXem.id), hs.index, true);
+                          setLoading(false);
+                          xemHoSo(jobIdDangXem);
+                       }} style={{ background: "#52c41a", color: "white", border: "none", padding: "8px 15px", cursor: "pointer", borderRadius: "4px", marginLeft: "auto" }}>🤝 Tuyển dụng</button>
+                   )}
+                 </div>
+               )}
+               {/* Nếu không phải chủ thì không hiện gì cả, hoặc chỉ hiện kết quả đã duyệt */}
+             </div>
+           ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+function App() {
+  const [vi, setVi] = useState<string>("");
+  const [vaiTro, setVaiTro] = useState<string>("0");
+  const navigate = useNavigate();
+
+  const handleKetNoi = async () => { const addr = await ketNoiVi(); if(addr) { setVi(addr); await fetchVaiTro(addr); } };
+  const fetchVaiTro = async (addr: string) => { try { const res = await axios.get(`${API_URL}/api/vai-tro/${addr}`); setVaiTro(res.data.vaiTro); } catch(e) { console.error(e); } };
+  const handleReload = async () => { if(vi) await fetchVaiTro(vi); };
+  const handleDangXuat = () => { setVi(""); setVaiTro("0"); navigate("/"); };
+  const handleDoiVi = async () => { const addrMoi = await yeuCauDoiVi(); if (addrMoi) { setVi(addrMoi); await fetchVaiTro(addrMoi); navigate("/"); } };
+
+  useEffect(() => { handleKetNoi(); }, []);
+
+  return (
+    <div style={{ fontFamily: "Arial, sans-serif", backgroundColor: "#f9f9f9", minHeight: "100vh" }}>
+        <Navbar vi={vi} vaiTro={vaiTro} handleDangXuat={handleDangXuat} handleDoiVi={handleDoiVi} />
+        <Routes>
+          <Route path="/" element={<Home vi={vi} vaiTro={vaiTro} handleKetNoi={handleKetNoi} handleReload={handleReload} />} />
+          <Route path="/nha-phat-hanh" element={vaiTro === "1" ? <IssuerPage vi={vi} /> : <p style={{padding:"20px"}}>⛔ Không có quyền!</p>} />
+          <Route path="/ung-vien" element={vaiTro === "2" ? <CandidatePage vi={vi} /> : <p style={{padding:"20px"}}>⛔ Không có quyền!</p>} />
+          {/* [QUAN TRỌNG] Truyền 'vi' vào RecruiterPage để check chủ sở hữu */}
+          <Route path="/nha-tuyen-dung" element={vaiTro === "3" ? <RecruiterPage vi={vi} /> : <p style={{padding:"20px"}}>⛔ Không có quyền!</p>} />
+        </Routes>
+    </div>
+  );
+}
+
+export default function AppWrapper() { return (<Router><App /></Router>) }
+
+// C:\Users\HP\Desktop\CongNgheChuoiKhoi\team_duan\tuyendung_xacminh\frontend-tuyendung\src\services\blockchain.ts
+import { ethers } from "ethers";
+import HeThongTuyenDungABI from "../abis/HeThongTuyenDung.json";
+
+const CONTRACT_ADDRESS = import.meta.env.VITE_DIA_CHI_CONTRACT;
+
+// Khai báo kiểu dữ liệu cho Window để không bị lỗi TypeScript
+declare global {
+  interface Window {
+    ethereum: any;
+  }
+}
+
+// 1. Kết nối ví MetaMask (Tự động chuyển mạng Cronos Testnet)
+export const ketNoiVi = async () => {
+  if (window.ethereum) {
+    try {
+      // 1. Yêu cầu quyền truy cập ví
+      const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+      
+      // 2. Ép chuyển sang mạng Cronos Testnet (ChainID: 338 -> Hex: 0x152)
+      try {
+        await window.ethereum.request({
+          method: 'wallet_switchEthereumChain',
+          params: [{ chainId: '0x152' }], // 338 in hex
+        });
+      } catch (switchError: any) {
+        // Nếu ví chưa có mạng Cronos Testnet thì tự động thêm vào
+        if (switchError.code === 4902) {
+          try {
+            await window.ethereum.request({
+              method: 'wallet_addEthereumChain',
+              params: [
+                {
+                  chainId: '0x152',
+                  chainName: 'Cronos Testnet',
+                  rpcUrls: ['https://evm-t3.cronos.org'],
+                  nativeCurrency: {
+                    name: 'Cronos',
+                    symbol: 'TCRO', 
+                    decimals: 18,
+                  },
+                  blockExplorerUrls: ['https://cronos.org/explorer/testnet3'],
+                },
+              ],
+            });
+          } catch (addError) {
+            console.error("Lỗi thêm mạng:", addError);
+          }
+        } else {
+          console.error("Lỗi chuyển mạng:", switchError);
+        }
+      }
+
+      return accounts[0];
+    } catch (error) {
+      console.error("Lỗi kết nối ví:", error);
+      return null;
+    }
+  } else {
+    alert("Vui lòng cài đặt MetaMask!");
+    return null;
+  }
+};
+
+// 2. Lấy Contract (Có quyền ghi - Signer)
+const layContract = async () => {
+  if (!window.ethereum) return null;
+  const provider = new ethers.BrowserProvider(window.ethereum);
+  const signer = await provider.getSigner();
+  return new ethers.Contract(CONTRACT_ADDRESS, HeThongTuyenDungABI.abi, signer);
+};
+
+// --- CÁC HÀM NGHIỆP VỤ (GỌI SMART CONTRACT) ---
+
+// 3. Đăng ký vai trò
+export const dangKyVaiTro = async (loaiVaiTro: "NhaPhatHanh" | "UngVien" | "NhaTuyenDung") => {
+  const contract = await layContract();
+  if (!contract) return;
+  
+  try {
+    let tx;
+    if (loaiVaiTro === "NhaPhatHanh") tx = await contract.dangKyNhaPhatHanh();
+    else if (loaiVaiTro === "UngVien") tx = await contract.dangKyUngVien();
+    else if (loaiVaiTro === "NhaTuyenDung") tx = await contract.dangKyNhaTuyenDung();
+    
+    await tx.wait(); // Chờ giao dịch xác nhận
+    return true;
+  } catch (error) {
+    console.error("Lỗi đăng ký:", error);
+    return false;
+  }
+};
+
+// 4. Cấp chứng chỉ (Nhà phát hành)
+export const capChungChi = async (ungVien: string, maCC: string, tenCC: string, hash: string) => {
+  const contract = await layContract();
+  if (!contract) return;
+  try {
+    const tx = await contract.capChungChi(ungVien, maCC, tenCC, hash);
+    await tx.wait();
+    return true;
+  } catch (error) {
+    console.error(error); return false;
+  }
+};
+
+// 5. Đăng tin tuyển dụng (Nhà tuyển dụng)
+// [CẬP NHẬT] Thêm tham số maCC (Mã chứng chỉ yêu cầu)
+export const dangTuyenDung = async (ten: string, moTa: string, yeuCau: string, maCC: string) => {
+  const contract = await layContract();
+  if (!contract) return false;
+  try {
+    const tx = await contract.dangTuyenDung(ten, moTa, yeuCau, maCC);
+    await tx.wait();
+    return true;
+  } catch (error: any) {
+    // IN LỖI RA CONSOLE ĐỂ ĐỌC
+    console.error("Lỗi Đăng tuyển:", error); 
+    
+    // Nếu lỗi do sai số lượng tham số, nó sẽ báo "missing argument" hoặc "too many arguments"
+    alert("Lỗi Blockchain: " + (error.reason || error.message));
+    return false;
+  }
+};
+
+// 6. Nộp hồ sơ (Ứng viên)
+// [CẬP NHẬT] Thêm tham số maCCNop (Mã chứng chỉ ứng viên chọn để nộp)
+export const nopHoSo = async (idCongViec: number, maCCNop: string, hashChungChi: string) => {
+  const contract = await layContract();
+  if (!contract) return;
+  try {
+    // Gọi hàm Smart Contract V3
+    const tx = await contract.nopHoSoUngTuyen(idCongViec, maCCNop, hashChungChi);
+    await tx.wait();
+    return true;
+  } catch (error) {
+    console.error(error); return false;
+  }
+};
+
+// 7. Xác minh (Nhà tuyển dụng)
+export const xacMinhChungChi = async (idCongViec: number, indexHoSo: number, ketQua: boolean) => {
+  const contract = await layContract();
+  if (!contract) return;
+  try {
+    const tx = await contract.xacMinhChungChi(idCongViec, indexHoSo, ketQua);
+    await tx.wait();
+    return true;
+  } catch (error) {
+    console.error(error); return false;
+  }
+};
+
+// 8. Quyết định Tuyển/Từ chối (Nhà tuyển dụng)
+export const quyetDinhTuyenDung = async (idCongViec: number, indexHoSo: number, tuyen: boolean) => {
+  const contract = await layContract();
+  if (!contract) return;
+  try {
+    const tx = await contract.quyetDinhTuyenDung(idCongViec, indexHoSo, tuyen);
+    await tx.wait();
+    return true;
+  } catch (error) {
+    console.error(error); return false;
+  }
+};
+
+// 9. Yêu cầu đổi ví (Buộc MetaMask hiện popup chọn tài khoản)
+export const yeuCauDoiVi = async () => {
+  if (window.ethereum) {
+    try {
+      // Lệnh này buộc MetaMask quên quyền truy cập cũ và hỏi lại từ đầu
+      await window.ethereum.request({
+        method: "wallet_requestPermissions",
+        params: [{ eth_accounts: {} }]
+      });
+      // Sau khi chọn xong, gọi lại hàm kết nối để lấy ví mới
+      return await ketNoiVi();
+    } catch (error) {
+      console.error("Lỗi đổi ví:", error);
+      return null;
+    }
+  }
+  return null;
+};
+
+/* C:\Users\HP\Desktop\CongNgheChuoiKhoi\team_duan\tuyendung_xacminh\frontend-tuyendung\src\App.css */
+#root {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 2rem;
+  text-align: center;
+}
+
+.logo {
+  height: 6em;
+  padding: 1.5em;
+  will-change: filter;
+  transition: filter 300ms;
+}
+.logo:hover {
+  filter: drop-shadow(0 0 2em #646cffaa);
+}
+.logo.react:hover {
+  filter: drop-shadow(0 0 2em #61dafbaa);
+}
+
+@keyframes logo-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  a:nth-of-type(2) .logo {
+    animation: logo-spin infinite 20s linear;
+  }
+}
+
+.card {
+  padding: 2em;
+}
+
+.read-the-docs {
+  color: #888;
+}
+// C:\Users\HP\Desktop\CongNgheChuoiKhoi\team_duan\tuyendung_xacminh\frontend-tuyendung\package.json
+{
+  "name": "frontend-tuyendung",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "eslint .",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "axios": "^1.13.4",
+    "ethers": "^6.16.0",
+    "lucide-react": "^0.563.0",
+    "qrcode.react": "^4.2.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-router-dom": "^7.13.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "@types/node": "^24.10.1",
+    "@types/react": "^19.2.5",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^5.1.1",
+    "eslint": "^9.39.1",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "eslint-plugin-react-refresh": "^0.4.24",
+    "globals": "^16.5.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.46.4",
+    "vite": "npm:rolldown-vite@7.2.5"
+  },
+  "overrides": {
+    "vite": "npm:rolldown-vite@7.2.5"
+  }
+}
+#C:\Users\HP\Desktop\CongNgheChuoiKhoi\team_duan\tuyendung_xacminh\frontend-tuyendung\.env
+VITE_DIA_CHI_CONTRACT=0x1ea32820D6813f275F3C836A65825eD0fa266035
+VITE_API_URL=http://localhost:5000
+/* C:\Users\HP\Desktop\CongNgheChuoiKhoi\team_duan\tuyendung_xacminh\frontend-tuyendung\src\index.css */
+:root {
+  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  color-scheme: light dark;
+  color: rgba(255, 255, 255, 0.87);
+  background-color: #242424;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+  font-weight: 500;
+  color: #646cff;
+  text-decoration: inherit;
+}
+a:hover {
+  color: #535bf2;
+}
+
+body {
+  margin: 0;
+  display: flex;
+  place-items: center;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+h1 {
+  font-size: 3.2em;
+  line-height: 1.1;
+}
+
+button {
+  border-radius: 8px;
+  border: 1px solid transparent;
+  padding: 0.6em 1.2em;
+  font-size: 1em;
+  font-weight: 500;
+  font-family: inherit;
+  background-color: #1a1a1a;
+  cursor: pointer;
+  transition: border-color 0.25s;
+}
+button:hover {
+  border-color: #646cff;
+}
+button:focus,
+button:focus-visible {
+  outline: 4px auto -webkit-focus-ring-color;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color: #213547;
+    background-color: #ffffff;
+  }
+  a:hover {
+    color: #747bff;
+  }
+  button {
+    background-color: #f9f9f9;
+  }
+}
+
+----backend-tuyendung:
+// C:\Users\HP\Desktop\CongNgheChuoiKhoi\team_duan\tuyendung_xacminh\backend-tuyendung\server.js
+const express = require("express");
+const cors = require("cors");
+const bodyParser = require("body-parser");
+const { contractDoc, contractGhi } = require("./utils/blockchain");
+const crypto = require('crypto'); // Thư viện tạo hash
+require("dotenv").config();
+
+const app = express();
+app.use(cors());
+app.use(bodyParser.json());
+
+// --- KIỂM TRA HỆ THỐNG ---
+app.get("/", (req, res) => {
+    res.send("Backend Hệ thống Tuyển dụng Blockchain đang chạy (Version 3 - Final Pro)!");
+});
+
+// ==========================================
+// 1. NHÓM API ĐỌC DỮ LIỆU (GET)
+// ==========================================
+
+// 1.1 Lấy vai trò của một địa chỉ ví
+app.get("/api/vai-tro/:diaChi", async (req, res) => {
+    try {
+        const { diaChi } = req.params;
+        const vaiTro = await contractDoc.layVaiTro(diaChi);
+        res.json({ success: true, vaiTro: vaiTro.toString() });
+    } catch (error) {
+        res.status(500).json({ success: false, error: error.message });
+    }
+});
+
+// 1.2 Lấy danh sách chứng chỉ của một ứng viên (Người nhận)
+app.get("/api/chung-chi/:ungVien", async (req, res) => {
+    try {
+        const { ungVien } = req.params;
+        const danhSach = await contractDoc.layDanhSachChungChi(ungVien);
+        
+        const ketQua = danhSach.map(cc => ({
+            maChungChi: cc.maChungChi,
+            tenChungChi: cc.tenChungChi,
+            hashDuLieu: cc.hashDuLieu,
+            nguoiCap: cc.nguoiCap,
+            ngayCap: new Date(Number(cc.ngayCap) * 1000).toLocaleString(),
+            hopLe: cc.hopLe
+        }));
+
+        res.json({ success: true, data: ketQua });
+    } catch (error) {
+        res.status(500).json({ success: false, error: error.message });
+    }
+});
+
+// 1.3 [MỚI] Lấy danh sách chứng chỉ ĐÃ CẤP (Dành cho Nhà phát hành xem lịch sử)
+app.get("/api/nph/chung-chi-da-cap/:nphAddress", async (req, res) => {
+    try {
+        const { nphAddress } = req.params;
+        // Gọi hàm Smart Contract mới update (V3)
+        const danhSach = await contractDoc.layDanhSachChungChiDaCap(nphAddress);
+        
+        const ketQua = danhSach.map(cc => ({
+            maChungChi: cc.maChungChi,
+            tenChungChi: cc.tenChungChi,
+            hashDuLieu: cc.hashDuLieu,
+            nguoiCap: cc.nguoiCap, // Chính là nphAddress
+            ngayCap: new Date(Number(cc.ngayCap) * 1000).toLocaleString(),
+            hopLe: cc.hopLe
+        }));
+
+        res.json({ success: true, data: ketQua });
+    } catch (error) {
+        res.status(500).json({ success: false, error: error.message });
+    }
+});
+
+// 1.4 Lấy danh sách công việc đang tuyển (Cập nhật: Thêm maChungChiYeuCau)
+app.get("/api/cong-viec", async (req, res) => {
+    try {
+        const danhSach = await contractDoc.layDanhSachCongViec();
+        
+        const ketQua = danhSach.map(cv => ({
+            id: cv.id.toString(),
+            nhaTuyenDung: cv.nhaTuyenDung,
+            tenCongViec: cv.tenCongViec,
+            moTa: cv.moTa,
+            yeuCau: cv.yeuCau,
+            maChungChiYeuCau: cv.maChungChiYeuCau, // [MỚI] Quan trọng để so khớp
+            ngayDang: new Date(Number(cv.ngayDang) * 1000).toLocaleString(),
+            dangMo: cv.dangMo
+        }));
+
+        res.json({ success: true, data: ketQua });
+    } catch (error) {
+        res.status(500).json({ success: false, error: error.message });
+    }
+});
+
+// 1.5 Lấy danh sách Hồ sơ ứng tuyển theo ID Công việc (Cập nhật: Thêm maChungChiNop)
+app.get("/api/ho-so/:idCongViec", async (req, res) => {
+    try {
+        const { idCongViec } = req.params;
+        const danhSach = await contractDoc.layDanhSachHoSo(idCongViec);
+        
+        // Enum TrangThaiHoSo: 0: ChoDuyet, 1: DaTuyen, 2: TuChoi
+        const trangThaiText = ["Chờ Duyệt", "Đã Tuyển", "Từ Chối"];
+
+        const ketQua = danhSach.map((hs, index) => ({
+            index: index, 
+            ungVien: hs.ungVien,
+            maChungChiNop: hs.maChungChiNop, // [MỚI] Mã ứng viên dùng để nộp
+            hashChungChi: hs.hashChungChi,
+            ngayNop: new Date(Number(hs.ngayNop) * 1000).toLocaleString(),
+            trangThai: trangThaiText[Number(hs.trangThai)],
+            trangThaiCode: Number(hs.trangThai),
+            daXacMinh: hs.daXacMinh,
+            ketQuaXacMinh: hs.ketQuaXacMinh
+        }));
+        res.json({ success: true, data: ketQua });
+    } catch (error) {
+        res.status(500).json({ success: false, error: error.message });
+    }
+});
+
+// ==========================================
+// 2. NHÓM API TIỆN ÍCH & GHI DỮ LIỆU
+// ==========================================
+
+// API: Tạo Hash SHA-256 từ thông tin văn bản
+app.post("/api/tien-ich/tao-hash", (req, res) => {
+    try {
+        const { duLieu } = req.body; 
+        
+        if (!duLieu) return res.status(400).json({ error: "Thieu du lieu" });
+
+        // Tạo hash SHA-256
+        const hash = crypto.createHash('sha256').update(duLieu).digest('hex');
+        
+        res.json({ 
+            success: true, 
+            hash: "0x" + hash // Format hex chuẩn Blockchain
+        });
+    } catch (error) {
+        res.status(500).json({ success: false, error: error.message });
+    }
+});
+
+// Demo API Backend tự gọi Smart Contract (Dùng cho Admin hoặc test)
+app.post("/api/admin/cap-chung-chi-demo", async (req, res) => {
+    try {
+        const { ungVien, maChungChi, tenChungChi } = req.body;
+        // Hash demo
+        const hashDuLieu = "HASH_" + maChungChi + "_" + Date.now();
+        
+        console.log("⏳ Đang gửi transaction lên Blockchain...");
+        const tx = await contractGhi.capChungChi(ungVien, maChungChi, tenChungChi, hashDuLieu);
+        
+        console.log("⏳ Đang chờ xác nhận...");
+        await tx.wait();
+        
+        res.json({ success: true, message: "Đã cấp chứng chỉ thành công!", hashGiaoDich: tx.hash });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ success: false, error: error.message });
+    }
+});
+
+// --- KHỞI ĐỘNG SERVER ---
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => {
+    console.log(`🚀 Backend Vĩnh đang chạy tại: http://localhost:${PORT}`);
+    console.log(`🔗 Đã kết nối Contract: ${process.env.DIA_CHI_CONTRACT}`);
+});
+/*C:\Users\HP\Desktop\CongNgheChuoiKhoi\team_duan\tuyendung_xacminh\backend-tuyendung\package.json*/ 
+{
+  "name": "backend-tuyendung",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "body-parser": "^2.2.2",
+    "cors": "^2.8.6",
+    "dotenv": "^17.2.3",
+    "ethers": "^6.16.0",
+    "express": "^5.2.1"
+  }
+}
+#C:\Users\HP\Desktop\CongNgheChuoiKhoi\team_duan\tuyendung_xacminh\backend-tuyendung\.env
+#Cấu hình mật
+PORT=5000
+# Địa chỉ Contract MỚI NHẤT của Tuấn
+DIA_CHI_CONTRACT=0x1ea32820D6813f275F3C836A65825eD0fa266035
+
+# RPC Cronos Testnet
+RPC_URL=https://evm-t3.cronos.org
+
+# Private Key (Để Backend có quyền ghi dữ liệu nếu cần)
+KHOA_BI_MAT=0x96cec007f9b1e8cd7a041a0cb7d52e130ddd6ef2b0e87de8413b9c8cc4d37e84
+//C:\Users\HP\Desktop\CongNgheChuoiKhoi\team_duan\tuyendung_xacminh\backend-tuyendung\utils\blockchain.js
+//file xử lý kết nối Ethers
+const { ethers } = require("ethers");
+const fs = require("fs");
+const path = require("path");
+require("dotenv").config();
+
+// 1. Cấu hình kết nối
+const RPC_URL = process.env.RPC_URL;
+const PRIVATE_KEY = process.env.KHOA_BI_MAT;
+const CONTRACT_ADDRESS = process.env.DIA_CHI_CONTRACT;
+
+// 2. Đọc file ABI
+const duongDanABI = path.join(__dirname, "../abis/HeThongTuyenDung.json");
+const abiFile = JSON.parse(fs.readFileSync(duongDanABI, "utf8"));
+const ABI = abiFile.abi;
+
+// 3. Khởi tạo Provider (Để đọc dữ liệu)
+const provider = new ethers.JsonRpcProvider(RPC_URL);
+
+// 4. Khởi tạo Wallet (Để ghi dữ liệu - nếu Backend cần quyền Admin)
+const wallet = new ethers.Wallet(PRIVATE_KEY, provider);
+
+// 5. Khởi tạo Contract
+// Contract chỉ đọc (dùng provider)
+const contractDoc = new ethers.Contract(CONTRACT_ADDRESS, ABI, provider);
+// Contract ghi (dùng wallet)
+const contractGhi = new ethers.Contract(CONTRACT_ADDRESS, ABI, wallet);
+
+module.exports = {
+    contractDoc,
+    contractGhi,
+    provider,
+    wallet
+};
+
+---blockchain-tuyendung:
+//C:\Users\HP\Desktop\CongNgheChuoiKhoi\team_duan\tuyendung_xacminh\blockchain-tuyendung\contracts\HeThongTuyenDung.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract HeThongTuyenDung {
+    
+    // --- 1. CẤU TRÚC DỮ LIỆU ---
+
+    enum VaiTro { KhongCo, NhaPhatHanh, UngVien, NhaTuyenDung }
+    enum TrangThaiHoSo { ChoDuyet, DaTuyen, TuChoi }
+
+    struct ChungChi {
+        string maChungChi; // Mã loại chứng chỉ (VD: TOEIC, B1). KHÔNG DUY NHẤT.
+        string tenChungChi;
+        string hashDuLieu; // Hash này mới là duy nhất cho từng lần cấp
+        address nguoiCap;
+        uint256 ngayCap;
+        bool hopLe;
+    }
+
+    struct CongViec {
+        uint256 id;
+        address nhaTuyenDung;
+        string tenCongViec;
+        string moTa;
+        string yeuCau;
+        string maChungChiYeuCau; // NTD yêu cầu mã loại này (VD: B1)
+        uint256 ngayDang;
+        bool dangMo;
+    }
+
+    struct HoSoUngTuyen {
+        uint256 idCongViec;
+        address ungVien;
+        string maChungChiNop;
+        string hashChungChi;
+        uint256 ngayNop;
+        TrangThaiHoSo trangThai;
+        bool daXacMinh;
+        bool ketQuaXacMinh;
+    }
+
+    // --- 2. LƯU TRỮ ---
+
+    mapping(address => VaiTro) public danhSachVaiTro;
+    mapping(address => ChungChi[]) public danhSachChungChi;
+    mapping(address => ChungChi[]) public danhSachChungChiDaCap;
+    
+    CongViec[] public danhSachCongViec;
+    mapping(uint256 => HoSoUngTuyen[]) public hoSoTheoCongViec;
+    
+    // [ĐÃ XÓA] mapping maChungChiDaTonTai -> Cho phép trùng mã thoải mái
+    mapping(uint256 => mapping(address => bool)) public daNopHoSo;
+
+    // --- 3. SỰ KIỆN ---
+    event DaDangKyVaiTro(address indexed viNguoiDung, VaiTro vaiTro);
+    event DaCapChungChi(address indexed ungVien, string maChungChi, address indexed nguoiCap);
+    event DaDangTinTuyenDung(uint256 indexed idCongViec, address indexed nhaTuyenDung);
+    event DaNopHoSo(uint256 indexed idCongViec, address indexed ungVien);
+    event DaXacMinhChungChi(uint256 indexed idCongViec, address indexed ungVien, bool ketQua);
+    event DaRaQuyetDinh(uint256 indexed idCongViec, address indexed ungVien, TrangThaiHoSo trangThai);
+
+    // --- 4. NGHIỆP VỤ ---
+
+    function dangKyNhaPhatHanh() public { require(danhSachVaiTro[msg.sender] == VaiTro.KhongCo); danhSachVaiTro[msg.sender] = VaiTro.NhaPhatHanh; }
+    function dangKyUngVien() public { require(danhSachVaiTro[msg.sender] == VaiTro.KhongCo); danhSachVaiTro[msg.sender] = VaiTro.UngVien; }
+    function dangKyNhaTuyenDung() public { require(danhSachVaiTro[msg.sender] == VaiTro.KhongCo); danhSachVaiTro[msg.sender] = VaiTro.NhaTuyenDung; }
+    function layVaiTro(address _vi) public view returns (VaiTro) { return danhSachVaiTro[_vi]; }
+
+    // CẤP CHỨNG CHỈ (Đã gỡ bỏ giới hạn trùng mã)
+    function capChungChi(address _ungVien, string memory _maChungChi, string memory _tenChungChi, string memory _hashDuLieu) public {
+        require(danhSachVaiTro[msg.sender] == VaiTro.NhaPhatHanh, "Khong phai NPH");
+        require(danhSachVaiTro[_ungVien] == VaiTro.UngVien, "Khong phai UV");
+        
+        // [ĐÃ XÓA] require(!maChungChiDaTonTai) -> Cho phép cấp cùng 1 loại bằng cho nhiều người
+
+        ChungChi memory ccMoi = ChungChi({
+            maChungChi: _maChungChi,
+            tenChungChi: _tenChungChi,
+            hashDuLieu: _hashDuLieu,
+            nguoiCap: msg.sender,
+            ngayCap: block.timestamp,
+            hopLe: true
+        });
+
+        danhSachChungChi[_ungVien].push(ccMoi);
+        danhSachChungChiDaCap[msg.sender].push(ccMoi);
+        
+        emit DaCapChungChi(_ungVien, _maChungChi, msg.sender);
+    }
+
+    // ĐĂNG TUYỂN
+    function dangTuyenDung(string memory _ten, string memory _moTa, string memory _yeuCau, string memory _maChungChiYeuCau) public {
+        require(danhSachVaiTro[msg.sender] == VaiTro.NhaTuyenDung, "Khong phai NTD");
+        danhSachCongViec.push(CongViec({
+            id: danhSachCongViec.length,
+            nhaTuyenDung: msg.sender,
+            tenCongViec: _ten,
+            moTa: _moTa,
+            yeuCau: _yeuCau,
+            maChungChiYeuCau: _maChungChiYeuCau,
+            ngayDang: block.timestamp,
+            dangMo: true
+        }));
+    }
+
+    // NỘP HỒ SƠ
+    function nopHoSoUngTuyen(uint256 _idCongViec, string memory _maChungChiNop, string memory _hashChungChi) public {
+        require(danhSachVaiTro[msg.sender] == VaiTro.UngVien, "Khong phai UV");
+        require(!daNopHoSo[_idCongViec][msg.sender], "Da nop roi");
+
+        hoSoTheoCongViec[_idCongViec].push(HoSoUngTuyen({
+            idCongViec: _idCongViec,
+            ungVien: msg.sender,
+            maChungChiNop: _maChungChiNop,
+            hashChungChi: _hashChungChi,
+            ngayNop: block.timestamp,
+            trangThai: TrangThaiHoSo.ChoDuyet,
+            daXacMinh: false,
+            ketQuaXacMinh: false
+        }));
+
+        daNopHoSo[_idCongViec][msg.sender] = true;
+    }
+
+    // XÁC MINH
+    function xacMinhChungChi(uint256 _idCongViec, uint256 _indexHoSo, bool _ketQua) public {
+        require(danhSachCongViec[_idCongViec].nhaTuyenDung == msg.sender, "Khong phai chu post");
+        hoSoTheoCongViec[_idCongViec][_indexHoSo].daXacMinh = true;
+        hoSoTheoCongViec[_idCongViec][_indexHoSo].ketQuaXacMinh = _ketQua;
+        if (_ketQua == false) {
+             hoSoTheoCongViec[_idCongViec][_indexHoSo].trangThai = TrangThaiHoSo.TuChoi;
+        }
+    }
+
+    // QUYẾT ĐỊNH
+    function quyetDinhTuyenDung(uint256 _idCongViec, uint256 _indexHoSo, bool _tuyenDung) public {
+        require(danhSachCongViec[_idCongViec].nhaTuyenDung == msg.sender, "Khong phai chu post");
+        require(hoSoTheoCongViec[_idCongViec][_indexHoSo].daXacMinh, "Chua xac minh");
+        require(hoSoTheoCongViec[_idCongViec][_indexHoSo].trangThai == TrangThaiHoSo.ChoDuyet, "Da quyet dinh roi");
+
+        if (_tuyenDung) hoSoTheoCongViec[_idCongViec][_indexHoSo].trangThai = TrangThaiHoSo.DaTuyen;
+        else hoSoTheoCongViec[_idCongViec][_indexHoSo].trangThai = TrangThaiHoSo.TuChoi;
+    }
+
+    // GETTERS
+    function layDanhSachChungChi(address _ungVien) public view returns (ChungChi[] memory) { return danhSachChungChi[_ungVien]; }
+    function layDanhSachChungChiDaCap(address _nph) public view returns (ChungChi[] memory) { return danhSachChungChiDaCap[_nph]; }
+    function layDanhSachCongViec() public view returns (CongViec[] memory) { return danhSachCongViec; }
+    function layDanhSachHoSo(uint256 _idCongViec) public view returns (HoSoUngTuyen[] memory) { return hoSoTheoCongViec[_idCongViec]; }
+}
+//C:\Users\HP\Desktop\CongNgheChuoiKhoi\team_duan\tuyendung_xacminh\blockchain-tuyendung\scripts\trienkhai.ts
+import { ethers } from "hardhat";
+
+async function main() {
+  console.log("🚀 Đang triển khai Smart Contract Hệ thống Tuyển dụng...");
+
+  const HeThongTuyenDung = await ethers.getContractFactory("HeThongTuyenDung");
+  const contract = await HeThongTuyenDung.deploy();
+
+  await contract.waitForDeployment();
+  const diaChi = await contract.getAddress();
+
+  console.log("✅ Đã triển khai thành công!");
+  console.log("📝 Địa chỉ Contract:", diaChi);
+  console.log("👉 Tuấn hãy gửi địa chỉ này và file ABI cho Vĩnh và Ngạn nhé!");
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});
+#C:\Users\HP\Desktop\CongNgheChuoiKhoi\team_duan\tuyendung_xacminh\blockchain-tuyendung\.env
+KHOA_BI_MAT=0x3214e3d55eb7084fccd087221433b7a38bcdcc9cec299dfbc442b221157999d1
+// C:\Users\HP\Desktop\CongNgheChuoiKhoi\team_duan\tuyendung_xacminh\blockchain-tuyendung\tsconfig.json
+/* Based on https://github.com/tsconfig/bases/blob/501da2bcd640cf95c95805783e1012b992338f28/bases/node22.json */
+{
+  "compilerOptions": {
+    "lib": ["es2023"],
+    "module": "node16",
+    "target": "es2022",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "moduleResolution": "node16",
+    "outDir": "dist"
+  }
+}
+//C:\Users\HP\Desktop\CongNgheChuoiKhoi\team_duan\tuyendung_xacminh\blockchain-tuyendung\hardhat.config.ts
+import { HardhatUserConfig } from "hardhat/config";
+import "@nomicfoundation/hardhat-toolbox";
+import * as dotenv from "dotenv";
+
+dotenv.config();
+
+const config: HardhatUserConfig = {
+  solidity: "0.8.20",
+  networks: {
+    cronosTestnet: {
+      url: "https://evm-t3.cronos.org", // RPC ổn định
+      chainId: 338,
+      accounts: process.env.KHOA_BI_MAT ? [process.env.KHOA_BI_MAT] : [],
+      gasPrice: "auto"
+    },
+  },
+  paths: {
+    sources: "./contracts",
+    tests: "./test",
+    cache: "./cache",
+    artifacts: "./artifacts",
+  },
+};
+
+export default config;
+C:\Users\HP\Desktop\CongNgheChuoiKhoi\team_duan\tuyendung_xacminh\blockchain-tuyendung\package.json
+{
+  "name": "blockchain-tuyendung",
+  "version": "1.0.0",
+  "description": "He thong tuyen dung blockchain",
+  "main": "index.js",
+  "scripts": {
+    "compile": "hardhat compile",
+    "deploy": "hardhat run scripts/trienkhai.ts --network cronosTestnet",
+    "test": "hardhat test"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-chai-matchers": "^2.1.0",
+    "@nomicfoundation/hardhat-ethers": "^3.1.3",
+    "@nomicfoundation/hardhat-ignition": "^0.15.16",
+    "@nomicfoundation/hardhat-ignition-ethers": "^0.15.17",
+    "@nomicfoundation/hardhat-network-helpers": "^1.1.2",
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "@nomicfoundation/hardhat-verify": "^2.1.3",
+    "@nomicfoundation/ignition-core": "^0.15.15",
+    "@openzeppelin/contracts": "^5.0.0",
+    "@typechain/ethers-v6": "^0.5.1",
+    "@typechain/hardhat": "^9.1.0",
+    "@types/chai": "^4.3.20",
+    "@types/mocha": "^10.0.10",
+    "chai": "^4.5.0",
+    "dotenv": "^16.4.5",
+    "ethers": "^6.16.0",
+    "hardhat": "^2.22.0",
+    "hardhat-gas-reporter": "^1.0.10",
+    "solidity-coverage": "^0.8.17",
+    "ts-node": "^10.9.2",
+    "typechain": "^8.3.2",
+    "typescript": "^5.4.0"
+  }
+}
